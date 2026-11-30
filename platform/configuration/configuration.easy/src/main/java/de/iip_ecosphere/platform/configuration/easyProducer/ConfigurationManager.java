@@ -215,6 +215,7 @@ public class ConfigurationManager {
                 aasIvmlMapper = new AasIvmlMapper(() -> ConfigurationManager.getVilConfiguration(), 
                      new ServiceMeshGraphMapper(), null);
                 aasIvmlMapper.addGraphFormat(new DrawflowGraphFormat());
+                aasIvmlMapper.addGraphFormat(new NodeListFormat());
             }
             initialized = true;
         }

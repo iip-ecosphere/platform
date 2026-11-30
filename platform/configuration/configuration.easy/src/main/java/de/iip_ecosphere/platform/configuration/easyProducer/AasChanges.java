@@ -46,6 +46,7 @@ public class AasChanges extends de.iip_ecosphere.platform.configuration.cfg.AasC
             new ServiceMeshGraphMapper(), this);
         mapper.mapByType(smBuilder, iCreator);
         mapper.addGraphFormat(new DrawflowGraphFormat());
+        mapper.addGraphFormat(new NodeListFormat());
         ConfigurationManager.setAasOperationCompletedListener(completedListener);
         ConfigurationManager.setAasIvmlMapper(mapper);        
     }

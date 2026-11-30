@@ -254,9 +254,9 @@ project Applications {
        sequenceOf(ParameterServiceAssignment) parameter = {};
        
        Constraint hasAssignments = isDefined(self.assignments);
-       Constraint meshCovered = sources(self.application)->closure(refTo(MeshElement) e|nextElts(e)) 
-           == self.assignments->collect(a|a.services).flatten().toSet();
-       Constraint noLoopEnsembles = not(self.ensembles->collect(e|e.member).overlaps(self.ensembles->collect(e|e.leader)));
+       Constraint meshCovered = not disabled implies (sources(self.application)->closure(refTo(MeshElement) e|nextElts(e)) 
+           == self.assignments->collect(a|a.services).flatten().toSet());
+       Constraint noLoopEnsembles = not disabled implies (not(self.ensembles->collect(e|e.member).overlaps(self.ensembles->collect(e|e.leader))));
        Constraint parameterServicesUnique = parameter->isUnique(a|a.service);
        Constraint parameterNamesUnique = parameter->forAll(a|a.parameter->isUnique(t|t.parameter));
    }

@@ -7,6 +7,7 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -147,6 +148,22 @@ public abstract class AbstractIvmlModifier implements DecisionVariableProvider {
         if (null != format) {
             graphFormats.put(format.getName(), format);
         }
+    }
+
+    /**
+     * Returns the registered graph formats.
+     * 
+     * @return the graph formats
+     */
+    public Iterable<GraphFormat> getGraphFormats() {
+        List<String> names = new ArrayList<>();
+        List<GraphFormat> result = new ArrayList<>();
+        graphFormats.keySet().forEach(n -> names.add(n));
+        Collections.sort(names);
+        for (String name : names) {
+            result.add(graphFormats.get(name));
+        }
+        return result;
     }
     
     /**

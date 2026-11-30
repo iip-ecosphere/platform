@@ -38,6 +38,7 @@ import test.de.iip_ecosphere.platform.configuration.easyProducer.opcua.Generator
     IvmlApiTests.class,
     
     DataflowGraphFormatTest.class,
+    NodeListFormatTest.class,
     AasIvmlMapperTest.class,
     CommentTests.class,
 

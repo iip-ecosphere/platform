@@ -1631,7 +1631,51 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                 pb.build();
             }
             addMetaProperties(var, varType, varBuilder, displayName);
+            addTypeSpecificProperties(var, varType, rVarType, varBuilder);
             varBuilder.justBuild();
+        }
+    }
+    
+    /**
+     * Adds type-specific properties of {@code var} of type {@code varType} to {@code varBuilder}.
+     * 
+     * @param var the variable to take the specific properties from
+     * @param varType the declared type of {@code var} (as we already have determined it)
+     * @param rVarType the resolved type of {@code var} (as we already have determined it)
+     * @param varBuilder the AAS builder representing {@code var} to add the AAS properties to
+     */
+    private void addTypeSpecificProperties(IDecisionVariable var, IDatatype varType, IDatatype rVarType, 
+        SubmodelElementContainerBuilder varBuilder) {
+        String rVarTypeName = rVarType.getName();
+        if (TypeQueries.isCompound(rVarType)) {
+            if ("ServiceMesh".equals(rVarTypeName)) {
+                for (GraphFormat f : getAasIvmlMapper().getGraphFormats()) {
+                    String name = "graph_" + f.getName().toLowerCase();
+                    mapGraphToProperty(var, varBuilder, name, f.getName());
+                }
+            }
+        }
+    }
+    
+    /**
+     * Maps a graph format into an AAS property. Properties may not be present if mapping fails (see log).
+     * 
+     * @param var the variable to obtain the graph for
+     * @param varBuilder the AAS builder representing {@code var} to add the AAS properties to
+     * @param propName the AAS property name
+     * @param format the graph format name to query
+     * @see AasIvmlMapper#getGraph(String, String)
+     */
+    private void mapGraphToProperty(IDecisionVariable var, SubmodelElementContainerBuilder varBuilder, String propName, 
+        String format) {
+        try {
+            String val = getAasIvmlMapper().getGraph(var.getDeclaration().getName(), format);
+            varBuilder.createPropertyBuilder(AasUtils.fixId(propName))
+                .setValue(Type.STRING, val)
+                .build();
+        } catch (ExecutionException e) {
+            LoggerFactory.getLogger(getClass()).warn("Cannot map {} format of variable {}: {}", 
+                format, var.getDeclaration().getName(), e.getMessage());
         }
     }
 
@@ -1641,7 +1685,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
      * @param var the variable to take the meta-properties from
      * @param varType the type of {@code var} (as we already have determined it)
      * @param varBuilder the AAS builder representing {@code var} to add the AAS properties to
-     * @param displayName the displac name of {@code var}, may be <b>null</b> for none
+     * @param displayName the display name of {@code var}, may be <b>null</b> for none
      */
     private void addMetaProperties(IDecisionVariable var, IDatatype varType, 
         SubmodelElementContainerBuilder varBuilder, String displayName) {
