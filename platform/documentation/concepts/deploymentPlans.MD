@@ -25,7 +25,7 @@ Fields of the `DeploymentPlan` type:
 | parallelize | Shall the plan execution run in parallel or sequential. | `false` | 
 | onUndeployRemoveArtifact | Remove the application artifact from the service manager when stopping/undeploying the app. | `false` | 
 | allowMultiExecution | Is the plan a singleton, i.e., does it start a single application or is a repeated multi-execution possible, then starting individual instances of the app. | `true` | 
-| disabled | Is the plan disabled, i.e., cannot be started, e.g., through the management UI. | `false` | 
+| disabled | Is the plan disabled, i.e., cannot be started, e.g., through the management UI. If a plan is disabled, also structural constraints are disabled, e.g., to enable changing a service mesh. | `false` | 
 | cmdArg | Comma-separated application arguments as String |  | 
 | server | Sequence of server assignments, see `ServerAssignment` below |  | 
 | parameter | Sequence of service assignment parameters, see `ParameterServiceAssignment` below |  | 
