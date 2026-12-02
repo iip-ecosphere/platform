@@ -27,6 +27,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import org.junit.After;
 import org.junit.Assert;
@@ -586,13 +587,15 @@ public class AasIvmlMapperTest extends TestWithPlugin {
     }
     
     /**
-     * Creates a deployment plan variable expression referring to {@code appVar}.
+     * Creates a test deployment plan variable expression referring to {@code appVar}.
      * 
      * @param appVar the application variable name
+     * @param nodes mesh node variable names to be used for service assignments 
+     * @param services service variable names to be used for parameter assignments
      * @return the deployment plan value
      */
-    private static String deploymentPlanValue(String appVar) {
-        return "{\r\n" // line break according to formatting of managementUI
+    private static String ivmlDeploymentPlanValue(String appVar, List<String> nodes, List<String> services) {
+        String result = "{\r\n" // line break according to formatting of managementUI
             + "name = \"test\","
             + "application = refBy(" + appVar + ")," 
             + "id = \"test\"," 
@@ -600,10 +603,82 @@ public class AasIvmlMapperTest extends TestWithPlugin {
             + "parallelize = false," 
             + "onUndeployRemoveArtifact = false,"
             + "allowMultiExecution = true,"
-            + "disabled = false, "
-            + "ensembles = {}\r\n"
+            + "disabled = false, ";
+        if (nodes != null) {
+            String refs = nodes.stream()
+                .map(n -> "refBy(" + n + ")")
+                .collect(Collectors.joining(","));
+            result += "assignments = {";
+            if (refs.length() > 0) {
+                result += "NamedServiceAssignment{resource=\"local\", services={" + refs + "}}";
+            }
+            result += "},";
+        }
+        if (services != null) {
+            String refs = services.stream()
+                .map(s -> "ParameterServiceAssignment{service=refBy(" + s + ")}")
+                .collect(Collectors.joining(","));
+            result += "parameter = {" + refs + "},";
+        }
+        result += "ensembles = {}\r\n"
+            + "}";
+        return result;        
+    }
+    
+    /**
+     * Creates the test graph source in IVML.
+     * 
+     * @return the graph source in IVML 
+     */
+    private static String ivmlGraphSource() {
+        return "{"
+             + "id=\"SimpleGraphSource\"," 
+             + "name=\"Simple Graph Data Source\","
+             + "description=\"\","
+             + "ver=\"0.1.0\","
+             + "deployable=true,"
+             + "asynchronous=true,"
+             + "class=\"de.iip_ecosphere.platform.test.apps.serviceImpl.SimpleSourceImpl\","
+             + "artifact=\"de.iip-ecosphere.platform:apps.ServiceImpl:0.4.0\","
+             + "kind=ServiceKind::SOURCE_SERVICE,"
+             + "output={{type=graphRec1}}"
+             + "}";
+    }
+    
+    /**
+     * Creates the test graph sink in IVML.
+     * 
+     * @return the graph sink in IVML 
+     */
+    private static String ivmlGraphSink() {
+        return "{"
+            + "id=\"SimpleGraphSink\"," 
+            + "name=\"Simple Graph Data Sink\","
+            + "description=\"\","
+            + "ver=\"0.1.0\","
+            + "deployable=true,"
+            + "asynchronous=true,"
+            + "class=\"de.iip_ecosphere.platform.test.apps.serviceImpl.SimpleSinkImpl\","
+            + "artifact=\"de.iip-ecosphere.platform:apps.ServiceImpl:0.4.0\","
+            + "kind=ServiceKind::SINK_SERVICE,"
+            + "input={{type=graphRec1}}"
             + "}";
     }
+         
+    /**
+     * Creates the test app in IVML.
+     * 
+     * @return the app in IVML 
+     */
+    private String ivmlApp() {
+        return "{"
+            + "id=\"myTestApp\","
+            + "name=\"name\","
+            + "description=\"\","
+            + "ver=\"0.1.0\""
+            + "}";
+    }
+    
     
     /**
      * Tests the set/delete graph functions.
@@ -635,40 +710,9 @@ public class AasIvmlMapperTest extends TestWithPlugin {
         mapper.addGraphFormat(drawflowFormat);
         
         mapper.createVariable("graphRec1", "RecordType", false, "{}");
-        String valueEx = "{"
-            + "id=\"SimpleGraphSource\"," 
-            + "name=\"Simple Graph Data Source\","
-            + "description=\"\","
-            + "ver=\"0.1.0\","
-            + "deployable=true,"
-            + "asynchronous=true,"
-            + "class=\"de.iip_ecosphere.platform.test.apps.serviceImpl.SimpleSourceImpl\","
-            + "artifact=\"de.iip-ecosphere.platform:apps.ServiceImpl:0.4.0\","
-            + "kind=ServiceKind::SOURCE_SERVICE,"
-            + "output={{type=graphRec1}}"
-            + "}";
-        mapper.createVariable("graphSrc", "JavaService", false, valueEx);
-        valueEx = "{"
-            + "id=\"SimpleGraphSink\"," 
-            + "name=\"Simple Graph Data Sink\","
-            + "description=\"\","
-            + "ver=\"0.1.0\","
-            + "deployable=true,"
-            + "asynchronous=true,"
-            + "class=\"de.iip_ecosphere.platform.test.apps.serviceImpl.SimpleSinkImpl\","
-            + "artifact=\"de.iip-ecosphere.platform:apps.ServiceImpl:0.4.0\","
-            + "kind=ServiceKind::SINK_SERVICE,"
-            + "input={{type=graphRec1}}"
-            + "}";
-        mapper.createVariable("graphSnk", "JavaService", false, valueEx);
-        
-        valueEx = "{"
-            + "id=\"myTestApp\","
-            + "name=\"name\","
-            + "description=\"\","
-            + "ver=\"0.1.0\""
-            + "}";
-        mapper.setGraph("myTestApp", valueEx, "myTestMesh", drawflowFormat.getName(), drawflowFormat.toString(graph));
+        mapper.createVariable("graphSrc", "JavaService", false, ivmlGraphSource());
+        mapper.createVariable("graphSnk", "JavaService", false, ivmlGraphSink());
+        mapper.setGraph("myTestApp", ivmlApp(), "myTestMesh", drawflowFormat.getName(), drawflowFormat.toString(graph));
 
         assertIvmlFileChange("AllTypes", false, "graphRec1");
         assertIvmlFileChange("AllServices", false, "graphSrc", "graphSnk");
@@ -678,8 +722,8 @@ public class AasIvmlMapperTest extends TestWithPlugin {
             "graphSnk", "conn_0", "graphRec1", "myTestApp");
         mapper.clearChanges();
 
-        System.out.println(deploymentPlanValue("myTestApp"));
-        mapper.createVariable("deploymentPlan_test", "DeploymentPlan", false, deploymentPlanValue("myTestApp"));
+        mapper.createVariable("deploymentPlan_test", "DeploymentPlan", false, 
+            ivmlDeploymentPlanValue("myTestApp", null, null));
         mapper.clearChanges();
 
         mapper.deleteGraph("myTestApp", "myTestMesh"); // delete mesh without app

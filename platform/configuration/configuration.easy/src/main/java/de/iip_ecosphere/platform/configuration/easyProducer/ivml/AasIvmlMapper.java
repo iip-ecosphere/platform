@@ -64,6 +64,7 @@ import de.iip_ecosphere.platform.support.aas.AuthenticationDescriptor;
 import de.iip_ecosphere.platform.support.aas.ElementsAccess;
 import de.iip_ecosphere.platform.support.json.JsonResultWrapper;
 import de.iip_ecosphere.platform.support.json.JsonUtils;
+import de.iip_ecosphere.platform.support.logging.Logger;
 import de.iip_ecosphere.platform.support.logging.LoggerFactory;
 import de.iip_ecosphere.platform.transport.status.TaskUtils;
 import net.ssehub.easy.basics.modelManagement.ModelManagementException;
@@ -296,8 +297,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
             }
             addOperations(smBuilder, iCreator);
         } else {
-            LoggerFactory.getLogger(AasIvmlMapper.class).warn("No IVML configuration found. "
-                + "Cannot create IVML-AAS model elements/operations.");
+            getLogger().warn("No IVML configuration found. Cannot create IVML-AAS model elements/operations.");
         }
     }
 
@@ -567,7 +567,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
         }
         String result = null == resourcesDir ? null : resourcesDir.getAbsolutePath();
         if (null != result) {
-            LoggerFactory.getLogger(this).info("Using resources directory " + result);
+            getLogger().info("Using resources directory {}", result);
         }
         return result;
     }
@@ -593,7 +593,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
      */
     public Object instantiate(InstantiationMode mode, String appId, String codeFile) throws ExecutionException {
         Object result = null;
-        LoggerFactory.getLogger(getClass()).info("Instantiating app id '{}' mode {} codeFile '{}' asProcess {}", 
+        getLogger().info("Instantiating app id '{}' mode {} codeFile '{}' asProcess {}", 
             appId, mode, codeFile, ConfigurationSetup.getSetup().getInstantiateAsProcess());
         TaskData lastTaskData = TaskUtils.getLastTaskData(); // may be wrong thread
         if (null == lastTaskData) { // fallback
@@ -606,7 +606,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
             File f = new File(ConfigurationSetup.getSetup().getUploadFolder(), codeFile);
             if (f.exists()) {
                 f = fixZipConvention(f);
-                LoggerFactory.getLogger(AasIvmlMapper.class).info("Integrating {} in {}", codeFile, f);
+                getLogger().info("Integrating {} in {}", codeFile, f);
                 OsUtils.setProperty("iip.easy.impl", f.getAbsolutePath());
             }
         }
@@ -712,8 +712,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                         }
                         tmp.add(prefix + f.getName());
                     } catch (IOException e) {
-                        LoggerFactory.getLogger(AasIvmlMapper.class).error("Cannot copy generated "
-                            + "template {} to {}: {}", f, target, e.getMessage());
+                        getLogger().error("Cannot copy generated template {} to {}: {}", f, target, e.getMessage());
                     }
                 }
             });
@@ -738,8 +737,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                         }
                     } 
                 } catch (ModelQueryException e) {
-                    LoggerFactory.getLogger(AasIvmlMapper.class).warn(
-                        "Cannot find type {} when checking for target IVML project {}: {}", ent.getKey(), 
+                    getLogger().warn("Cannot find type {} when checking for target IVML project {}: {}", ent.getKey(), 
                         ent.getValue(), e.getMessage());
                 }
             }
@@ -762,14 +760,13 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                             AbstractVariable.class);
                         if (null != elt) {
                             result = elt.getProject();
-                            LoggerFactory.getLogger(AasIvmlMapper.class).info("Using project name {}", result);
+                            getLogger().info("Using project name {}", result);
                         } else {
-                            LoggerFactory.getLogger(AasIvmlMapper.class).warn("Cannot find IVML variable {}", appVar);
+                            getLogger().warn("Cannot find IVML variable {}", appVar);
                         }
                     } catch (ModelQueryException e) {
-                        LoggerFactory.getLogger(AasIvmlMapper.class).warn(
-                            "Cannot find app variable {} when checking for target IVML project {}: {}", appVar, 
-                            valueEx, e.getMessage());
+                        getLogger().warn("Cannot find app variable {} when checking for target IVML project {}: {}", 
+                            appVar, valueEx, e.getMessage());
                     }
                 }
             }
@@ -855,12 +852,11 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                 net.ssehub.easy.varModel.confModel.Configuration cfg = getIvmlConfiguration();
                 notifyChange(IvmlUtils.obtainDecision(cfg, var), changeType);
             } else {
-                LoggerFactory.getLogger(this).warn("Trying to notify change for {} {}: variable or change type "
-                    + "is null", operation, element);
+                getLogger().warn("Trying to notify change for {} {}: variable or change type is null", 
+                    operation, element);
             }
         } catch (ConfigurationException e) {
-            LoggerFactory.getLogger(this).warn("Trying to notify change for {} {}: {}", operation, element, 
-                e.getMessage());
+            getLogger().warn("Trying to notify change for {} {}: {}", operation, element, e.getMessage());
         }
     }
 
@@ -878,8 +874,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
         net.ssehub.easy.varModel.confModel.Configuration cfg = getIvmlConfiguration();
         Project root = cfg.getProject();
         Project appProject = ModelQuery.findProject(root, getApplicationProjectName(appName));
-        LoggerFactory.getLogger(getClass()).info("Deleting graph in IVML, app '{}' mesh '{}', found {}", 
-            appName, meshName, appProject != null);
+        getLogger().info("Deleting graph in IVML, app '{}' mesh '{}', found {}", appName, meshName, appProject != null);
         try {
             Map<Project, CopiedFile> copies = new HashMap<>();
             Project meshProject = null;
@@ -923,8 +918,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                 appProject = null;
             }
             reloadAndValidate(copies);
-            LoggerFactory.getLogger(getClass()).info("Deleted graph in IVML, app '{}' mesh '{}'", 
-                appName, meshName);
+            getLogger().info("Deleted graph in IVML, app '{}' mesh '{}'", appName, meshName);
             results.notifyChanges("Delete graph", appName + (isNonEmptyString(meshName) ? ", " + meshName : ""));
             notifyChange(meshProject, ConfigurationChangeType.DELETED);
             notifyChange(appProject, ConfigurationChangeType.DELETED);
@@ -988,7 +982,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
         boolean doApp = isNonEmptyString(appName) && isNonEmptyString(appValueEx);
         boolean doMesh = isNonEmptyString(meshName) && isNonEmptyString(format) && isNonEmptyString(value);
         if (doApp || doMesh) {
-            LoggerFactory.getLogger(getClass()).info("Setting graph in IVML app {} = {}, mesh '{}', format {}", 
+            getLogger().info("Setting graph in IVML app {} = {}, mesh '{}', format {}", 
                 appName, appValueEx, meshName, format); // no graph, may become too long
             GraphFormat gFormat = getGraphFormat(format);
             
@@ -1020,7 +1014,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                     saveTo(results.appProject, appFile);
                 }
                 reloadAndValidate(copies);
-                LoggerFactory.getLogger(getClass()).info("Graph set in IVML app {} = {}, mesh {}, format {}", 
+                getLogger().info("Graph set in IVML app {} = {}, mesh {}, format {}", 
                     appName, appValueEx, meshName, format); // no graph, may become too long
                 results.refreshChanges();
                 if (doMesh) {
@@ -1031,18 +1025,18 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                 }
                 
             } catch (ModelQueryException | ModelManagementException e) {
-                LoggerFactory.getLogger(getClass()).info("Setting graph in IVML app {} = {}, mesh '{}', format {}: {}", 
+                getLogger().info("Setting graph in IVML app {} = {}, mesh '{}', format {}: {}", 
                     appName, appValueEx, meshName, format, e.getMessage()); // no graph, may become too long
                 e.printStackTrace();
                 throw new ExecutionException(e);
             } catch (ExecutionException e) {
-                LoggerFactory.getLogger(getClass()).info("Setting graph in IVML app {} = {}, mesh '{}', format {}: {}", 
+                getLogger().info("Setting graph in IVML app {} = {}, mesh '{}', format {}: {}", 
                     appName, appValueEx, meshName, format, e.getMessage()); // no graph, may become too long
                 e.printStackTrace();
                 throw new ExecutionException(e);
             }
         } else {
-            LoggerFactory.getLogger(getClass()).info("No model change as both, graph and mesh do not have a name"); 
+            getLogger().info("No model change as both, graph and mesh do not have a name"); 
         }
         return null;
     }
@@ -1187,8 +1181,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                         names.put(name, eDecl);
                     }
                 } catch (ModelQueryException e) {
-                    LoggerFactory.getLogger(AasIvmlMapper.class).warn(
-                        "Cannot refresh change status for variable {}: {}", name, e.getMessage());
+                    getLogger().warn("Cannot refresh change status for variable {}: {}", name, e.getMessage());
                 }
             }
         }
@@ -1674,7 +1667,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                 .setValue(Type.STRING, val)
                 .build();
         } catch (ExecutionException e) {
-            LoggerFactory.getLogger(getClass()).warn("Cannot map {} format of variable {}: {}", 
+            getLogger().warn("Cannot map {} format of variable {}: {}", 
                 format, var.getDeclaration().getName(), e.getMessage());
         }
     }
@@ -1725,8 +1718,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                 AasPartRegistry.addServiceAasEndpointProperty(reg, varBuilder, metaShortId.apply("Aas"), serviceId);
             }
         } catch (ModelQueryException e) {
-            LoggerFactory.getLogger(AasIvmlMapper.class).warn(
-                "Cannot find type ServiceBase. No service will have a AAS URL. {}", e.getMessage());
+            getLogger().warn("Cannot find type ServiceBase. No service will have a AAS URL. {}", e.getMessage());
         }
     }
 
@@ -1739,7 +1731,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
     void deleteAasVariableMapping(Submodel sm, IDecisionVariable var) {
         String typeName = toAasTypeId(var);
         String varName = AasUtils.fixId(var.getDeclaration().getName());
-        LoggerFactory.getLogger(this).info("Processing change for {} -> {}", typeName, varName); // method called anyway
+        getLogger().info("Processing change for {} -> {}", typeName, varName); // method called anyway
         ElementsAccess c = sm.getSubmodelElementCollection(AasUtils.fixId(typeName));
         if (null == c) {
             c = sm.getSubmodelElementList(AasUtils.fixId(typeName));
@@ -1785,6 +1777,15 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
             }
         }
         return result;
+    }
+    
+    /**
+    * Returns the logger.
+    * 
+    * @return the logger
+    */
+    private static Logger getLogger() {
+        return LoggerFactory.getLogger(AasIvmlMapper.class);
     }
 
 }
