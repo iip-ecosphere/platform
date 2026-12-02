@@ -39,16 +39,16 @@ export class ServicesComponent extends Utils implements OnInit {
 
   // filtern
   tabsParam = [
-    {tabName: "deployment plans",
+    {tabName: "Deployment plans",
       submodel: "Artifacts",
       submodelElement: "DeploymentPlans"},
-    {tabName: "instances",
+    {tabName: "Instances",
       submodel: "ApplicationInstances",
       submodelElement: ""},
-    {tabName: "running services",
+    {tabName: "Running services",
       submodel: "services",
       submodelElement: "services"},
-    {tabName: "running artifacts",
+    {tabName: "Running artifacts",
       submodel: "services",
       submodelElement: "artifacts"}
   ]
@@ -116,15 +116,15 @@ export class ServicesComponent extends Utils implements OnInit {
 
   public async getDisplayData(tab:string, submodel:any, submodelElement: string) {
     this.currentTab = tab
-    if(tab != "instances") {
+    if(tab != "Instances") {
       await this.loadData(submodel, submodelElement)
       //console.log(this.filteredData)
 
       switch(this.currentTab) {
-        case "running services":
+        case "Running services":
           this.filterServices();
           break;
-        case "running artifacts":
+        case "Running artifacts":
           this.filterArtifacts();
           break;
         default:

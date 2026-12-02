@@ -16,11 +16,11 @@
       </ng-template>
 
       <ng-template #elseOption>
-        <ng-template *ngIf="tab.tabName=='deployment plans'; then depPlans; else instances;">
+        <ng-template *ngIf="tab.tabName=='Deployment plans'; then depPlans; else instances;">
         </ng-template>
       </ng-template>
 
-      <div *ngIf="tab.tabName == 'running services' && !isDataToDisplayEmpty()">
+      <div *ngIf="tab.tabName == 'Running services' && !isDataToDisplayEmpty()">
         <div *ngIf="dataToDisplay != []" class="radio-group">
           <mat-radio-group [(ngModel)]="selectedOption"
             (change)="onRadioChange($event)">
@@ -34,7 +34,7 @@
 
       <!-- Table -->
       <table id="data" style="margin: 0px; width: 100%; table-layout: auto;"
-        *ngIf="tab.tabName == 'running services' || tab.tabName == 'running artifacts'; else elseOption">
+        *ngIf="tab.tabName == 'Running services' || tab.tabName == 'Running artifacts'; else elseOption">
         <!--<tr *ngFor="let item of filteredData; let i = index"> -->
         <tr id="data.row" *ngFor="let item of dataToDisplay; let i = index">
 
@@ -56,14 +56,14 @@
           </td>
 
           <!-- Buttons -->
-          <td class="cell-with-button" style="width: 5%;" *ngIf="tab.tabName == 'running services'">
+          <td class="cell-with-button" style="width: 5%;" *ngIf="tab.tabName == 'Running services'">
             <button id="data.btnStdout" mat-flat-button *ngIf="isRunning(item)" class="okto-button"
               (click)="getDialog(item.id, item.idShort, stdout)" matTooltip="Stdout logging">
               <mat-icon>manage_search</mat-icon>
               <span>out</span>
             </button>
           </td>
-          <td class="cell-with-button" style="width: 5%;" *ngIf="tab.tabName == 'running services'">
+          <td class="cell-with-button" style="width: 5%;" *ngIf="tab.tabName == 'Running services'">
             <button id="data.btnStderr" mat-flat-button *ngIf="isRunning(item)" class="okto-button"
               (click)="getDialog(item.id, item.idShort, stderr)" matTooltip="Stderr logging">
               <mat-icon>manage_search</mat-icon>

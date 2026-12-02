@@ -3,8 +3,7 @@
     <!-- <img src="/assets/aas.png" alt="image" class="img-aas"> -->
     Deployment Plans
     <app-file-upload (result)="uploadFile($event)" [enabled]="uploadEnabled" [accept]="uploadFileType"></app-file-upload>
-    <button mat-mini-fab class="okto-button" id="btnNew"
-      (click)="new()">
+    <button mat-mini-fab class="okto-button" id="btnNew" (click)="new()" [matTooltip]="getTooltipText('Create', currentTab)">
       <mat-icon>add</mat-icon>
     </button>
   </div>
@@ -24,12 +23,12 @@
       </td>
 
       <td *ngIf="!isArtifact(plan)" class="cell-with-button">
-        <button id="data.btnEdit" mat-icon-button class="okto-button" (click)="edit(plan)">
+        <button id="data.btnEdit" mat-icon-button class="okto-button" (click)="edit(plan)" [matTooltip]="getTooltipText('Edit', currentTab)">
           <mat-icon>menu_open</mat-icon>
         </button>
       </td>
       <td *ngIf="!isArtifact(plan)" class="cell-with-button">
-        <button id="data.btnDelete" mat-icon-button class="okto-button" (click)="del(plan)">
+        <button id="data.btnDelete" mat-icon-button class="okto-button" (click)="del(plan)" [matTooltip]="getTooltipText('Delete', currentTab)">
           <mat-icon>delete</mat-icon>
         </button>
       </td>

@@ -63,7 +63,7 @@ describe('ServicesComponent', () => {
       await fixture.detectChanges();
       await fixture.whenRenderingDone();
     
-      if (tp.tabName === "running services") {
+      if (tp.tabName === "Running services") {
         let dataTable = compiled.querySelector('table[id="data"]');
         if (dataTable) { // don't expect, it may not be there if no apps are running
           let expectedServices = new Set<string>(["SimpleSource_SimpleMeshApp", "SimpleReceiver_SimpleMeshApp"]);

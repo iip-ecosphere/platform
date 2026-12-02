@@ -36,6 +36,7 @@ export class DeploymentPlansComponent extends Utils implements OnInit {
   uploadEnabled = true;
   varValue = "varValue"
   filteredData: any;
+  currentTab = "Deployment plan";
 
   // Display ---------------------------------------------------------------------
   paramToDisplay = [
@@ -126,8 +127,10 @@ export class DeploymentPlansComponent extends Utils implements OnInit {
       item => item.idShort === "DeploymentPlans"
     );
 
+    const deploymentPlans = this.deploymentPlans?.value?.filter(plan => this.isArtifact(plan));
+
     return (newPlans?.value?.length ?? 0) >
-          (this.deploymentPlans?.value?.length ?? 0);
+          (deploymentPlans?.length ?? 0);
   }
 
   public async deploy(plan?: Resource) {
