@@ -4,9 +4,10 @@ import Drawflow from 'drawflow';
 import { IvmlFormatterService } from 'src/app/components/services/ivml/ivml-formatter.service';
 import { MeshFeedbackComponent } from './feedback/mesh-feedback/mesh-feedback.component';
 import { MatDialog } from '@angular/material/dialog';
-import { ApiService, GRAPHFORMAT_DRAWFLOW } from 'src/app/services/api.service';
+import { ApiService, GRAPHFORMAT_DRAWFLOW, GRAPHFORMAT_IVML_DRAWFLOW, GRAPHFORMAT_IVML_NODELIST } from 'src/app/services/api.service';
 import { MT_metaType, MT_varValue } from 'src/interfaces';
 import { DataUtils } from 'src/app/services/utils.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 interface Bus {
   id: string;
@@ -25,6 +26,7 @@ export class FlowchartComponent implements OnInit {
   constructor(private api: ApiService, 
     private route: ActivatedRoute,
     public ivmlFormatter:IvmlFormatterService,
+    private snackBar: MatSnackBar,
     public dialog: MatDialog) {}
 
   @Input() inputMesh: any
@@ -33,11 +35,12 @@ export class FlowchartComponent implements OnInit {
   editor: any;
   services: any;
   serviceMeshes: any;
+  deploymentPlans: any;
   private displayAttributes = ['ver', 'type'];
   private meta = ['metaType', 'metaProject', 'metaState', 'metaAas', 'metaRefined', 'metaAbstract', 'metaTypeKind', 'metaVariable'];
 
   selectedService: any;
-
+  readyOnly: Boolean = false;
   meshUnchanged: any;
   servicesLoading = true;
   mesh: any;
@@ -57,6 +60,8 @@ export class FlowchartComponent implements OnInit {
     }
     this.serviceMeshes = await this.api.getConfiguredServiceMeshes();
     this.serviceMeshes.value = DataUtils.filterMetaTemplate(this.serviceMeshes.value);
+
+    this.deploymentPlans = await this.ivmlFormatter.getCacheType("DeploymentPlan");
 
     const drawFlowHtmlElement = <HTMLElement>document.getElementById('drawflow');
 
@@ -166,10 +171,15 @@ export class FlowchartComponent implements OnInit {
   }
 
   public async getGraph(mesh: string) {
-    let opRes = await this.api.getConfiguredServiceMeshGraph(mesh, GRAPHFORMAT_DRAWFLOW);
-    if (opRes && opRes.result) {
+    //let opRes = await this.api.getConfiguredServiceMeshGraph(mesh, GRAPHFORMAT_DRAWFLOW);
+    if (await this.ivmlFormatter.isUsedInDeploymentPlans(mesh)) {
+      this.readyOnly = true;
+      this.meshUsedMessage();
+    }
+    let opRes = this.getMeshDrawflow(mesh);
+    if (opRes) {
       this.Busses = [];
-      let graph2 = JSON.parse(opRes.result);
+      let graph2 = JSON.parse(opRes);
       //this.meshUnchanged = JSON.parse(JSON.stringify(graph2)); //for debug purposes
       this.mesh = graph2;
       let nodes = graph2.drawflow.Home.data
@@ -227,6 +237,7 @@ export class FlowchartComponent implements OnInit {
           "<p class=\"subtext-small\">kind: "+ a.data.kind + "</p>" +
           "</div>";
 
+        a.name = this.getServiceName(a.data["id"]);
         busIn = [];
         busOut = [];
         a.data = {};
@@ -235,9 +246,13 @@ export class FlowchartComponent implements OnInit {
     }
   }
 
-  public selectMesh(mesh: string) {
+  public async selectMesh(mesh: string) {
+    if (await this.ivmlFormatter.isUsedInDeploymentPlans(mesh)) {
+      this.readyOnly = true;
+      this.meshUsedMessage();
+    }
     this.getGraph(mesh);
-    this.buttenLabel = "Save"
+    this.buttenLabel = "Save" + (this.readyOnly ? "Read Only Mode" : "")
     this.meshName = this.getMeshName(mesh);
   }
 
@@ -281,7 +296,7 @@ export class FlowchartComponent implements OnInit {
   }
 
   public addService(event: any) {
-    if(this.selectedService) {
+    if (!this.readyOnly && this.selectedService) {
 
       let name = this.getServiceValue(this.selectedService, "name")
       let kind = this.getServiceValue(this.selectedService, "kind")
@@ -298,7 +313,6 @@ export class FlowchartComponent implements OnInit {
           "<p class=\"subtext-small\">kind: "+ kind + "</p>" +
           "</div>";
 
-      console.log("name of the node: " + name)
       this.editor.addNode(name, 
                           1, 
                           1, 
@@ -317,7 +331,7 @@ export class FlowchartComponent implements OnInit {
     if (service.value) {
       let values = service.value.find((x: { idShort: string; }) => x.idShort == idShortValue).value
       if (Array.isArray(values)) {
-        let varValue = values.find((x: {idShort: string;}) => x.idShort == "varValue").value
+        let varValue = values.find((x: {idShort: string;}) => x.idShort == MT_varValue).value
         result = varValue
       } else {
         result = values;
@@ -329,11 +343,13 @@ export class FlowchartComponent implements OnInit {
   meshName:string = this.getMeshName();
   
   public async create() {
-    let drawflowRaw = JSON.stringify(this.editor.drawflow.drawflow.Home.data);
-    let drawflow = drawflowRaw.replace("drawflow: ", "");
-    let feedbackInternal = await this.ivmlFormatter.setMesh("", "", this.meshName, drawflow);
-    const dialogRef = this.dialog.open(MeshFeedbackComponent, {});
-    dialogRef.componentInstance.feedback = feedbackInternal.feedback;
+    if (!this.readyOnly) {
+      let drawflowRaw = JSON.stringify(this.editor.drawflow.drawflow.Home.data);
+      let drawflow = drawflowRaw.replace("drawflow: ", "");
+      let feedbackInternal = await this.ivmlFormatter.setMesh("", "", this.meshName, drawflow);
+      const dialogRef = this.dialog.open(MeshFeedbackComponent, {});
+      dialogRef.componentInstance.feedback = feedbackInternal.feedback;
+    }
   }
 
   private getMeshName(name? : string) : string {
@@ -347,9 +363,49 @@ export class FlowchartComponent implements OnInit {
 
   public getButtonLabel() : string {
     if (this.buttenLabel == "") {
-      return this.route.snapshot.paramMap.get('mesh') ? "Save" : "Create";
+      return this.route.snapshot.paramMap.get('mesh') ? 
+                                                      ("Save" + (this.readyOnly ? " (Read Only Mode)" : "")) 
+                                                      : "Create";
     }
     return this.buttenLabel;
   }
 
+  private getMeshDrawflow(meshName: string) : string | undefined{
+    let selectedMesh = this.serviceMeshes.value.find((mesh: { idShort: string; }) => mesh.idShort == meshName);
+    let result = selectedMesh.value.find((mesh: { idShort: string; }) => mesh.idShort == GRAPHFORMAT_IVML_DRAWFLOW);
+    return result.value ?? undefined;
+  }
+
+  /**
+   * Get the name of the service based on id
+   * 
+   * @returns the name of the service 
+   */
+  getServiceName(id: string): string | undefined {
+    const service = this.services.value.find((service: any) => {
+      const serviceId = DataUtils.getPropertyValue(service.value, "id");
+      return DataUtils.getPropertyValue(serviceId, MT_varValue) === id;
+    });
+
+    if (!service) {
+      return undefined;
+    }
+
+    const name = DataUtils.getPropertyValue(service.value, "name");
+    return DataUtils.getPropertyValue(name, MT_varValue);
+  }
+
+  private meshUsedMessage() {
+    this.snackBar.open(
+      `"${this.meshName}" is used in a deployment plan, disable or delete first.`,
+      "Close", {
+      duration: 5000,
+      horizontalPosition: "center",
+      verticalPosition: "top",
+      panelClass: ["warning-snackbar"]
+    });
+  }
+
 }
+
+

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { editorInput, MT_metaAbstract, MT_metaRefines, MT_metaType, Resource, ResourceAttribute, uiGroup } from 'src/interfaces';
+import { editorInput, MT_metaAbstract, MT_metaRefines, MT_metaType, MT_varValue, Resource, ResourceAttribute, uiGroup } from 'src/interfaces';
 
 // for naming conventions, keep utility methods here
 /**
@@ -388,6 +388,19 @@ export class DataUtils {
    */
   public static getPropertyValue(data: any[], id: string) {
     return DataUtils.getProperty(data, id)?.value;
+  }
+
+  /**
+   * Returns the varValue value of an AAS-style property , i.e., searches for an item in data with idShort property and value 
+   * id and returns the item's, then return varValue value property for it.
+   * 
+   * @param data the data to search
+   * @param id the expected value of the idShort property 
+   * @returns the value or undefined
+   */
+  public static getVarValueProperty(data: any[], id: string) {
+    let item = DataUtils.getPropertyValue(data, id);
+    return DataUtils.getPropertyValue(item, MT_varValue);
   }
 
   /**

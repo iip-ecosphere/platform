@@ -377,6 +377,23 @@ export class EditorComponent extends Utils implements OnInit {
       return ""
     }
   }
+
+  // Application inherited from the parent editor
+  public applicationValue: any = null;
+
+  public getApplicationValue(): any {
+    // Nested editor: use the inherited application
+    if (this.applicationValue !== null) {
+      return this.applicationValue;
+    }
+
+    // Main editor: read the current application
+    return DataUtils.getEditorInputByName(
+      this.uiGroups,
+      'application'
+    )?.value ?? null;
+  }
+  
 }
 
 function removeOldValue(value: any[],  index: number) {

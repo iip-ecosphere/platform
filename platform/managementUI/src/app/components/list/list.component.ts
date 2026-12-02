@@ -789,14 +789,14 @@ export class ListComponent extends Utils implements OnInit {
    * @returns tabs
    */
   private get defaultTab() {
-  if (this.configDashboardingMode.dashboardingMode) {
-    return this.defaultdashboardingTabs;
-  }
+    if (this.configDashboardingMode.dashboardingMode) {
+      return this.defaultdashboardingTabs;
+    }
 
-  if (this.configExpertMode.expertMode) {
-    return this.defaultExpertTab;
-  }
+    if (this.configExpertMode.expertMode) {
+      return this.defaultExpertTab;
+    }
 
-  return this.defaultNormalTab;
-}
+    return this.defaultNormalTab;
+  }
 }

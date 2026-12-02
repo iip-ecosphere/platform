@@ -442,6 +442,8 @@ export const IDSHORT_OPERATION_PLATFORM_RESOLVESEMANTICID = "resolveSemanticId";
 export const IDSHORT_SUBMODEL_CONFIGURATION = "Configuration";
 
 export const GRAPHFORMAT_DRAWFLOW = "drawflow";
+export const GRAPHFORMAT_IVML_DRAWFLOW = "graph_drawflow";
+export const GRAPHFORMAT_IVML_NODELIST = "graph_nodelist";
 
 export enum ArtifactKind {
   SERVICE_ARTIFACT = "SERVICE_ARTIFACT",

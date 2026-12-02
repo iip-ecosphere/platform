@@ -20,6 +20,7 @@ export class SubeditorButtonComponent extends Utils implements OnInit {
   @Input() matIcon: string = "";
   @Input() showValue: string = "false";
   @Output() saveEvent = new EventEmitter<SaveEvent>();
+  @Input() applicationValue: any = null;
 
   errorMsg: string = 'loading...';
   disabled = false;
@@ -65,6 +66,7 @@ export class SubeditorButtonComponent extends Utils implements OnInit {
         let parts = this.ivmlFormatter.partitionUiGroups(uiGroups);
         let dialogRef = this.subDialog.open(EditorComponent, this.configureDialog('80%', '80%', parts));
         let component = dialogRef.componentInstance;
+        component.applicationValue = this.applicationValue;
         component.type = type;
         component.metaBackup = this.meta;
         component.dialog = dialogRef;

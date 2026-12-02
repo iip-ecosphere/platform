@@ -124,7 +124,7 @@
             </div>
             <ng-template #subEditor>         
               <mat-card appearance="outlined" class="inputBoxSubEdit custom">
-                <app-subeditor-button [meta]="metaBackup" [input]="input" matIcon="menu_open" showValue="true" (saveEvent)="saveEventHandler($event)"></app-subeditor-button>
+                <app-subeditor-button [meta]="metaBackup" [input]="input" matIcon="menu_open" showValue="true" (saveEvent)="saveEventHandler($event)" [applicationValue]="getApplicationValue()"></app-subeditor-button>
               </mat-card>     
             </ng-template>
           </div>
@@ -142,7 +142,7 @@
           <ng-template #ref>
             <mat-card appearance="outlined" [ngClass]="input.multipleInputs? 'inputBox custom' : 'refInput custom'">
                 <span hidden id="inputName">{{ getDisplayName(input) }}</span> <!-- for tests -->
-                <app-input-ref-select [activeTextinput]="true" [input]="input" [meta]="metaBackup" (saveEvent)="saveEventHandler($event)">
+                <app-input-ref-select [activeTextinput]="true" [input]="input" [meta]="metaBackup" (saveEvent)="saveEventHandler($event)" [applicationValue]="getApplicationValue()">
                 </app-input-ref-select>
             </mat-card>
           </ng-template>
@@ -154,7 +154,7 @@
             <span hidden id="inputName"> <!-- for tests -->
               {{ getDisplayName(input) }} 
             </span>
-            <app-input-ref-select [meta]="metaBackup" [activeTextinput]="true" [input]="input" (saveEvent)="saveEventHandler($event)">
+            <app-input-ref-select [meta]="metaBackup" [activeTextinput]="true" [input]="input" (saveEvent)="saveEventHandler($event)" [applicationValue]="getApplicationValue()">
             </app-input-ref-select>
           </mat-card>
         </div>
@@ -192,7 +192,7 @@
               </ng-template>
               <ng-template #subEditor>
                 <mat-card appearance="outlined" class="inputBoxSubEdit custom">
-                  <app-subeditor-button [meta]="metaBackup" [input]="input" matIcon="menu_open" showValue="true" (saveEvent)="saveEventHandler($event)"></app-subeditor-button>
+                  <app-subeditor-button [meta]="metaBackup" [input]="input" matIcon="menu_open" showValue="true" (saveEvent)="saveEventHandler($event)" [applicationValue]="getApplicationValue()"></app-subeditor-button>
                 </mat-card>
               </ng-template>
             </div>
@@ -201,7 +201,7 @@
                 <!--<span class="inputLabel">{{ getDisplayName(input) }}
                   <button mat-icon-button class="itemButton"><mat-icon>cancel</mat-icon></button>
                 </span>-->
-                <app-input-ref-select [activeTextinput]="true" [input]="input" [meta]="metaBackup" (saveEvent)="saveEventHandler($event)">
+                <app-input-ref-select [activeTextinput]="true" [input]="input" [meta]="metaBackup" (saveEvent)="saveEventHandler($event)" [applicationValue]="getApplicationValue()">
                 </app-input-ref-select>
             </ng-template>
           </mat-card>
@@ -211,7 +211,7 @@
           <div *ngFor="let input of uiGroup.fullLineOptionalInputs">
             <mat-card appearance="outlined" class="refInput custom">
               <!--<p class="inputLabel">{{ getDisplayName(input) }}</p>-->
-              <app-input-ref-select [activeTextinput]="true" [input]="input" [meta]="metaBackup" (saveEvent)="saveEventHandler($event)">
+              <app-input-ref-select [activeTextinput]="true" [input]="input" [meta]="metaBackup" (saveEvent)="saveEventHandler($event)" [applicationValue]="getApplicationValue()">
               </app-input-ref-select>
             </mat-card>
           </div>

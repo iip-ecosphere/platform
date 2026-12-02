@@ -18,7 +18,7 @@
   <span id="inputName" class="inputLabel" *ngIf="!selector">
     <span #subEditor *ngIf="(input.metaTypeKind == 10 || input.metaTypeKind == 2 ) && input.multipleInputs else other" 
       id="ref-select.inputName.subEd"> 
-      <app-subeditor-button [meta]="meta" [input]="input" [selectedType]="selectedType" matIcon="add" (saveEvent)="onChildSaveEvent($event)"></app-subeditor-button>
+      <app-subeditor-button [meta]="meta" [input]="input" [selectedType]="selectedType" matIcon="add" (saveEvent)="onChildSaveEvent($event)" [applicationValue]="applicationValue"></app-subeditor-button>
     </span>
     <ng-template #other>
       {{ getDisplayName(input) }}

@@ -1,5 +1,5 @@
 <div class="outermost-container">
-  <nav mat-tab-nav-bar class="secondary-menu">
+  <nav mat-tab-nav-bar [tabPanel]="tabPanel" class="secondary-menu">
     <div *ngIf="serviceMeshes">
       <span *ngFor="let mesh of serviceMeshes.value">
         <span *ngIf="!isMeta(mesh.idShort)" class="custom-label">
@@ -11,80 +11,83 @@
     </div>
   </nav>
 
-  <div class="outer-container">
-    <div class="parent">
-      <div class="header">Services</div>
-      <div *ngIf="servicesLoading">Loading...</div>
-      <div class="child">
-        <div *ngIf="services && services.value">
-          <div *ngFor="let service of services.value">
-            <mat-card appearance="outlined" *ngIf="!isMeta(service.idShort)" class="element" (click)="selectService(service)">
-              <!--
-              <mat-card-title *ngIf="service.idShort" style="font-size: medium;">
-                {{ getId(service.value) }}
-                <img [src]=assignIcon(getId(service.value)) height="25px">
-              </mat-card-title>
-              -->
-              <mat-card-content *ngIf="service.idShort">
-                <table>
-                  <tr><td id="service.id" style="font-size: medium; text-align: center;">{{ getId(service.value) }}</td></tr>
-                  <tr><td style="text-align: left;">
-                    <span *ngFor="let property of service.value">
-                      <span *ngIf="displayAttribute(property.idShort)" class="subtext">
-                        {{property.idShort}}:
-                        <span *ngIf="property.value">
-                          {{property.value[0].value}}
+  <mat-tab-nav-panel #tabPanel>
+
+
+    <div class="outer-container">
+      <div class="parent">
+        <div class="header">Services</div>
+        <div *ngIf="servicesLoading">Loading...</div>
+        <div class="child">
+          <div *ngIf="services && services.value">
+            <div *ngFor="let service of services.value">
+              <mat-card appearance="outlined" *ngIf="!isMeta(service.idShort)" class="element" (click)="selectService(service)">
+                <!--
+                <mat-card-title *ngIf="service.idShort" style="font-size: medium;">
+                  {{ getId(service.value) }}
+                  <img [src]=assignIcon(getId(service.value)) height="25px">
+                </mat-card-title>
+                -->
+                <mat-card-content *ngIf="service.idShort">
+                  <table>
+                    <tr><td id="service.id" style="font-size: medium; text-align: center;">{{ getId(service.value) }}</td></tr>
+                    <tr><td style="text-align: left;">
+                      <span *ngFor="let property of service.value">
+                        <span *ngIf="displayAttribute(property.idShort)" class="subtext">
+                          {{property.idShort}}:
+                          <span *ngIf="property.value">
+                            {{property.value[0].value}}
+                          </span>
                         </span>
                       </span>
-                    </span>
-                  </td></tr>
-                  <tr><td style="text-align: center;"><img [src]=assignIcon(getType(service.value)) height="25px"></td></tr>
-                </table>
-              </mat-card-content>
-              <!--<mat-card-content id="service.details" style="justify-content: left;">
-                <div *ngFor="let property of service.value">
-                  <p *ngIf="displayAttribute(property.idShort)" class="subtext">
-                    {{property.idShort}}:
-                    <span *ngIf="property.value">
-                      {{property.value[0].value}}
-                    </span>
-                  </p>
-                </div>
-                <img [src]=assignIcon(getType(service.value)) height="25px">
-              </mat-card-content>-->
-            </mat-card>
+                    </td></tr>
+                    <tr><td style="text-align: center;"><img [src]=assignIcon(getType(service.value)) height="25px"></td></tr>
+                  </table>
+                </mat-card-content>
+                <!--<mat-card-content id="service.details" style="justify-content: left;">
+                  <div *ngFor="let property of service.value">
+                    <p *ngIf="displayAttribute(property.idShort)" class="subtext">
+                      {{property.idShort}}:
+                      <span *ngIf="property.value">
+                        {{property.value[0].value}}
+                      </span>
+                    </p>
+                  </div>
+                  <img [src]=assignIcon(getType(service.value)) height="25px">
+                </mat-card-content>-->
+              </mat-card>
+            </div>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="drawflow-container">
-      <div id="drawflow" ></div>
-      <!--<div id="drawflow" style="height: 74%;"></div> -->
-      <mat-card appearance="outlined" class="flowchart-create">
-        <mat-label style="margin-left: 1%;">mesh name</mat-label>
-        <input matInput type="text"
-          style="font-size:14px; margin-right: 1%; margin-left: 1%;"
-          ngDefaultControl [(ngModel)]=meshName>
+      <div class="drawflow-container">
+        <div id="drawflow" ></div>
+        <!--<div id="drawflow" style="height: 74%;"></div> -->
+        <mat-card appearance="outlined" class="flowchart-create">
+          <mat-label style="margin-left: 1%;">mesh name</mat-label>
+          <input matInput type="text"
+            style="font-size:14px; margin-right: 1%; margin-left: 1%;"
+            ngDefaultControl [(ngModel)]=meshName>
 
-        <button mat-raised-button class="button" (click)="create()">{{ getButtonLabel() }}</button>
+          <button mat-raised-button class="button" [disabled]="readyOnly" (click)="create()">{{ getButtonLabel() }}</button>
+        </mat-card>
+
+        <!--
+        <mat-card *ngIf="toggleBus" class="footer">
+          <div><span  *ngFor="let bus of Busses" [class]="bus.color">{{bus.id}}, </span></div>
+        </mat-card>
+        <button mat-raised-button class="button" (click)="toggleBus = !toggleBus">Bus</button>
+      -->
+      </div>
+
+      <mat-card appearance="outlined" class="flowchart-toolbar">
+        <mat-icon (click)="zoomIn()">zoom_in</mat-icon>
+        <mat-icon (click)="zoomOut()">zoom_out</mat-icon>
+        <!-- <mat-icon (click)="false">save</mat-icon> -->
       </mat-card>
-
-      <!--
-      <mat-card *ngIf="toggleBus" class="footer">
-        <div><span  *ngFor="let bus of Busses" [class]="bus.color">{{bus.id}}, </span></div>
-      </mat-card>
-      <button mat-raised-button class="button" (click)="toggleBus = !toggleBus">Bus</button>
-    -->
     </div>
-
-    <mat-card appearance="outlined" class="flowchart-toolbar">
-      <mat-icon (click)="zoomIn()">zoom_in</mat-icon>
-      <mat-icon (click)="zoomOut()">zoom_out</mat-icon>
-      <!-- <mat-icon (click)="false">save</mat-icon> -->
-    </mat-card>
-  </div>
-
+  </mat-tab-nav-panel>
   <!-- previous version (bigger service cards)
   <div class="outer-container">
     <div class="services-toolbar">
