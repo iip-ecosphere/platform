@@ -1392,6 +1392,21 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
         }
         return node.getName();
     }
+    
+    /**
+     * Returns the IVML variable that holds the implementation of {@code n}.
+     * 
+     * @param node the graph node
+     * @param services the known services
+     * @return the variable
+     */
+    private AbstractVariable getImplVar(IvmlGraphNode node, ServiceMap services) {
+        AbstractVariable implVar = IvmlUtils.findServiceVar(services, node.getImpl()); // initial impl
+        if (null == implVar && node.getVariable() != null) { // fallback
+            implVar = node.getVariable().getDeclaration();
+        }
+        return implVar;
+    }
 
     /**
      * Creates a mesh project for {@code graph}.
@@ -1434,7 +1449,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
             DecisionVariableDeclaration nodeVar = new DecisionVariableDeclaration(toId("node_" 
                 + validateName(n, nodeMap.size())), type, results.meshProject);
             String nodeValEx = "{pos_x=" + n.getXPos() + ",pos_y=" + n.getYPos() 
-                + ",impl=" + IvmlUtils.getVarNameSafe(IvmlUtils.findServiceVar(services, n.getImpl()), "null")
+                + ",impl=" + IvmlUtils.getVarNameSafe(getImplVar(n, services), "null")
                 + ",next = {";
             valueMap.put(nodeVar, nodeValEx);
             results.addToMeshProject(nodeVar, ConfigurationChangeType.CREATED);

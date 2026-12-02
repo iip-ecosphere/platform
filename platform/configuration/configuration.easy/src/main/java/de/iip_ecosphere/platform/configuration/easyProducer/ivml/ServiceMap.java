@@ -10,7 +10,7 @@ import net.ssehub.easy.varModel.confModel.IDecisionVariable;
  * 
  * @author Holger Eichelberger, SSE
  */
-class ServiceMap {
+public class ServiceMap {
     
     private Map<String, IDecisionVariable> nameToService = new HashMap<>();
     private Map<String, IDecisionVariable> idToService = new HashMap<>();
@@ -44,6 +44,11 @@ class ServiceMap {
         if (null != id) {
             idToService.put(id, var);
         }
+    }
+    
+    @Override
+    public String toString() {
+        return "ServiceMap n2s " + nameToService.keySet() + " i2s " + idToService.keySet(); 
     }
     
 }

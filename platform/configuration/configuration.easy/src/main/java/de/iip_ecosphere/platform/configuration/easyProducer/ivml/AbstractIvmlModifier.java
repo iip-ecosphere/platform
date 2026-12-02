@@ -3,6 +3,7 @@ package de.iip_ecosphere.platform.configuration.easyProducer.ivml;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.PrintWriter;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
@@ -99,6 +100,7 @@ public abstract class AbstractIvmlModifier implements DecisionVariableProvider {
 
     public static final Predicate<Project> ANY_PROJECT_FILTER = p -> true;
     public static final Predicate<Project> NO_TEMPLATE_FILTER = p -> !IvmlUtils.isTemplate(p);
+    private static final boolean DEBUG_WRITE = false;
 
     private static final EmitFilter EMIT_FILTER = (var, val) -> {
         boolean emit = true;
@@ -185,6 +187,9 @@ public abstract class AbstractIvmlModifier implements DecisionVariableProvider {
     protected static void saveTo(Project prj, File file) throws ExecutionException {
         getLogger().info("Writing IVML project {} to file {}", prj.getName(), file);
         file.getParentFile().mkdirs();
+        if (DEBUG_WRITE) {
+            write(prj, new PrintWriter(System.out));
+        }
         try (FileWriter fWriter = new FileWriter(file)) {
             write(prj, fWriter);
             fWriter.close();

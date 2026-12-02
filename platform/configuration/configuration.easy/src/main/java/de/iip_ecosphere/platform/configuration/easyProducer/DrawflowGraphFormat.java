@@ -186,7 +186,12 @@ public class DrawflowGraphFormat implements GraphFormat {
             if (node.getVariable() != null) {
                 result = node.getVariable().getDeclaration().getName();
             } else {
-                result = dflt;
+                String impl = node.getImpl();
+                if (null != impl) { // transfer indirectly, testing
+                    result = impl;
+                } else {
+                    result = dflt;
+                }
             }
             return result;
         }
@@ -461,9 +466,15 @@ public class DrawflowGraphFormat implements GraphFormat {
                     String name = getString(node, "name", "");
                     IDecisionVariable var = varProvider.getVariable(varName); // null, does not exit
                     if (null == var) {
-                        var = null;
-                        //var = varProvider.createVariable(name, type);
+                        JSONObject innerData = getJsonObject(node, "data");
+                        String ivmlVar = getString(innerData, "ivmlVar", null);
+                        if (null != ivmlVar) {
+                            var = varProvider.getVariable(ivmlVar);
+                        }
                     }
+                    /*if (null == var) {
+                        var = varProvider.createVariable(name, type);
+                    }*/
                     IvmlGraphNode gNode = factory.createNode(var);
                     result.addNode(gNode);
                     gNode.setXPos(getInteger(node, "pos_x", -1));

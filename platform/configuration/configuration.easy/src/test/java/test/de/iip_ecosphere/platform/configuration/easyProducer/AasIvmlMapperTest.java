@@ -679,7 +679,6 @@ public class AasIvmlMapperTest extends TestWithPlugin {
             + "}";
     }
     
-    
     /**
      * Tests the set/delete graph functions.
      * 
@@ -697,6 +696,7 @@ public class AasIvmlMapperTest extends TestWithPlugin {
         DefaultGraph graph = new DefaultGraph(null);
         DefaultNode n1 = new DefaultNode(null);
         n1.setName("graphSrc");
+        n1.setImpl("graphSrc");
         graph.addNode(n1);
         DefaultNode n2 = new DefaultNode(null);
         n2.setName("Sink");
