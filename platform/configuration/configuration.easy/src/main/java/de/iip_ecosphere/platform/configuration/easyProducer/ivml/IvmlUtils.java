@@ -17,10 +17,14 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 import de.iip_ecosphere.platform.configuration.easyProducer.ModelInfo;
+import de.iip_ecosphere.platform.configuration.easyProducer.ivml.IvmlGraphMapper.IvmlGraphNode;
 import de.iip_ecosphere.platform.support.aas.LangString;
+import de.iip_ecosphere.platform.support.function.ExecutionConsumer;
 import net.ssehub.easy.basics.messages.Status;
 import net.ssehub.easy.reasoning.core.reasoner.Message;
 import net.ssehub.easy.reasoning.core.reasoner.ReasoningResult;
@@ -43,6 +47,7 @@ import net.ssehub.easy.varModel.model.Constraint;
 import net.ssehub.easy.varModel.model.ContainableModelElement;
 import net.ssehub.easy.varModel.model.DecisionVariableDeclaration;
 import net.ssehub.easy.varModel.model.FreezeBlock;
+import net.ssehub.easy.varModel.model.IFreezable;
 import net.ssehub.easy.varModel.model.ModelQuery;
 import net.ssehub.easy.varModel.model.ModelQueryException;
 import net.ssehub.easy.varModel.model.OperationDefinition;
@@ -62,6 +67,8 @@ import net.ssehub.easy.varModel.model.datatypes.TypeQueries;
 import net.ssehub.easy.varModel.model.filter.AbstractVariableInConstraintFinder;
 import net.ssehub.easy.varModel.model.filter.FilterType;
 import net.ssehub.easy.varModel.model.values.BooleanValue;
+import net.ssehub.easy.varModel.model.values.CompoundValue;
+import net.ssehub.easy.varModel.model.values.ContainerValue;
 import net.ssehub.easy.varModel.model.values.EnumValue;
 import net.ssehub.easy.varModel.model.values.IntValue;
 import net.ssehub.easy.varModel.model.values.RealValue;
@@ -912,6 +919,177 @@ public class IvmlUtils {
         IDecisionVariable cVar = services.getService(name);
         if (null != cVar) {
             result = cVar.getDeclaration();
+        }
+        return result;
+    }
+ 
+    /**
+     * Returns a value ignoring if {@code var} is null.
+     * 
+     * @param var the variable to return the value for
+     * @return the value or <b>null</b>
+     */
+    public static Value getValueSafe(IDecisionVariable var) {
+        return null == var ? null : var.getValue();
+    }
+    
+    /**
+     * Returns a nested value, returning <b>null</b> if {@code var} is null.
+     * 
+     * @param var the variable
+     * @param nested the name of the nested variable
+     * @return the value of the nested variable or <b>null</b>
+     */
+    public static Value getNestedValueSafe(IDecisionVariable var, String nested) {
+        return getValueSafe(getNestedSafe(var, nested));
+    }
+
+    /**
+     * Dereferences {@code value} if value is a reference value.
+     * 
+     * @param value the value to dereference
+     * @return the dereferenced value or <b>null</b>
+     */
+    static AbstractVariable defererence(Value value) {
+        AbstractVariable result = null;
+        if (value instanceof ReferenceValue) {
+            ReferenceValue rVal = (ReferenceValue) value;
+            result = rVal.getValue();
+        }
+        return result;
+    }
+    
+    /**
+     * Iterates about the decision variable declarations directly contained in {@code prj}.
+     * 
+     * @param prj the project, no iteration if <b>null</b>
+     * @param iter the iterator expression to be applied to all decision variable declarations
+     * @throws ExecutionException if the iterator throws such an exception
+     */
+    static void iterVarDecls(Project prj, ExecutionConsumer<DecisionVariableDeclaration> iter) 
+        throws ExecutionException {
+        if (null != prj) {
+            for (int e = 0; e < prj.getElementCount(); e++) {
+                ContainableModelElement elt = prj.getElement(e);
+                if (elt instanceof DecisionVariableDeclaration) {
+                    iter.accept((DecisionVariableDeclaration) elt);
+                }
+            }
+        }
+    }
+    
+    /**
+     * Removes elements from a (potential) IVML collection.
+     * 
+     * @param coll the value holding the collection, ignored if <b>null</b> or some other type of value
+     * @param pred a predicate over the contained values indicating which values to delete
+     * @return whether the collection is now empty, may be <b>null</b> if {@code coll} was no collection
+     */
+    static Boolean removeFromCollection(Value coll, Predicate<Value> pred) {
+        Boolean isEmpty = null;
+        if (coll instanceof ContainerValue) {
+            ContainerValue cVal = (ContainerValue) coll;
+            for (int n = cVal.getElementSize() - 1; n >= 0; n--) {
+                Value eltVal = cVal.getElement(n);
+                if (pred.test(eltVal)) {
+                    cVal.removeElement(n);
+                }
+            }
+            isEmpty = cVal.getElementSize() == 0;
+        }
+        return isEmpty;
+    }
+    
+    /**
+     * Returns the value of a slot.
+     * @param value
+     * @param slotName
+     * @return
+     */
+    static Value getSlotValue(Value value, String slotName) {
+        Value result = null;
+        if (value instanceof CompoundValue) {
+            result = ((CompoundValue) value).getNestedValue(slotName);
+        }
+        return result;
+    }
+    
+    /**
+     * Returns whether {@code val}, if it is a reference value, references a variable in {@code valid}.
+     * 
+     * @param val the value to be interpreted as reference, ignored if <b>null</b> or no value
+     * @param valid the valid variable declarations, may be <b>null</b> leading to {@code false}
+     * @return {@code true} if {@code val} is a reference and points to a variable in {@code valid}
+     */
+    static boolean isRefIn(Value val, Set<AbstractVariable> valid) {
+        boolean result = false;
+        // null == valid <-> !valid.contains -> false
+        if (null != valid && val instanceof ReferenceValue) {
+            result = valid.contains(((ReferenceValue) val).getValue());
+        }
+        return result;
+    }
+
+    /**
+     * Returns the IVML variable that holds the implementation of {@code node}.
+     * 
+     * @param node the graph node
+     * @param services the known services
+     * @return the variable
+     */
+    static AbstractVariable getImplVar(IvmlGraphNode node, ServiceMap services) {
+        AbstractVariable implVar = findServiceVar(services, node.getImpl()); // initial impl
+        if (null == implVar && node.getVariable() != null) { // fallback
+            implVar = node.getVariable().getDeclaration();
+        }
+        return implVar;
+    }
+
+    /**
+     * Validates the name of a node and if there is none, sets a pseudo name based on {@code count}.
+     * 
+     * @param node the node to validate
+     * @param count unique node counter per mesh
+     * @return the name of {@code node}
+     */
+    static String validateName(IvmlGraphNode node, int count) {
+        if (node.getName().length() == 0) { // just a fallback
+            node.setName(String.valueOf(count));
+        }
+        return node.getName();
+    }
+
+    /**
+     * Finds an existing IVML project in {@code scope} with given name or creates a new one with 
+     * default freeze block.
+     * 
+     * @param scope the scope to look for
+     * @param projectName the project name
+     * @param find try to find the project or directly create a new project 
+     * @return the project, created or found
+     */
+    static Project findOrCreateProject(Project scope, String projectName, boolean find) {
+        return findOrCreateProject(scope, projectName, find, true);
+    }
+
+    /**
+     * Finds an existing IVML project in {@code scope} with given name or creates a new one with 
+     * default freeze block (if enabled).
+     * 
+     * @param scope the scope to look for
+     * @param projectName the project name
+     * @param find try to find the project or directly create a new project 
+     * @param create if not found, create a project
+     * @return the project, created or found
+     */
+    static Project findOrCreateProject(Project scope, String projectName, boolean find, boolean create) {
+        Project result = find ? ModelQuery.findProject(scope, projectName) : null;
+        if (null == result && create) {
+            result = new Project(projectName);
+            IFreezable[] freezables = new IFreezable[] {result};
+            // TODO add condition
+            FreezeBlock freeze = new FreezeBlock(freezables, null, null, result);
+            result.add(freeze);
         }
         return result;
     }

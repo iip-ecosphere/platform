@@ -723,7 +723,7 @@ public class AasIvmlMapperTest extends TestWithPlugin {
         mapper.clearChanges();
 
         mapper.createVariable("deploymentPlan_test", "DeploymentPlan", false, 
-            ivmlDeploymentPlanValue("myTestApp", null, null));
+            ivmlDeploymentPlanValue("myTestApp", List.of("node_Sink", "node_graphSrc"), null));
         mapper.clearChanges();
 
         mapper.deleteGraph("myTestApp", "myTestMesh"); // delete mesh without app

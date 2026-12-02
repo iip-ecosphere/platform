@@ -77,13 +77,12 @@ import net.ssehub.easy.varModel.confModel.ConfigurationException;
 import net.ssehub.easy.varModel.confModel.IDecisionVariable;
 import net.ssehub.easy.varModel.cst.CSTSemanticException;
 import net.ssehub.easy.varModel.cst.ConstantValue;
+import net.ssehub.easy.varModel.cst.ConstraintSyntaxTree;
 import net.ssehub.easy.varModel.management.VarModel;
 import net.ssehub.easy.varModel.model.AbstractVariable;
 import net.ssehub.easy.varModel.model.Attribute;
 import net.ssehub.easy.varModel.model.ContainableModelElement;
 import net.ssehub.easy.varModel.model.DecisionVariableDeclaration;
-import net.ssehub.easy.varModel.model.FreezeBlock;
-import net.ssehub.easy.varModel.model.IFreezable;
 import net.ssehub.easy.varModel.model.IvmlDatatypeVisitor;
 import net.ssehub.easy.varModel.model.ModelQuery;
 import net.ssehub.easy.varModel.model.ModelQuery.FirstDeclTypeSelector;
@@ -92,14 +91,18 @@ import net.ssehub.easy.varModel.model.Project;
 import net.ssehub.easy.varModel.model.datatypes.Compound;
 import net.ssehub.easy.varModel.model.datatypes.DerivedDatatype;
 import net.ssehub.easy.varModel.model.datatypes.IDatatype;
+import net.ssehub.easy.varModel.model.datatypes.Reference;
 import net.ssehub.easy.varModel.model.datatypes.TypeQueries;
+import net.ssehub.easy.varModel.model.values.CompoundValue;
 import net.ssehub.easy.varModel.model.values.ContainerValue;
 import net.ssehub.easy.varModel.model.values.ReferenceValue;
 import net.ssehub.easy.varModel.model.values.Value;
 import net.ssehub.easy.varModel.model.values.ValueDoesNotMatchTypeException;
+import net.ssehub.easy.varModel.model.values.ValueFactory;
 
 import static de.iip_ecosphere.platform.configuration.easyProducer.ConfigurationManager.*;
 import static de.iip_ecosphere.platform.configuration.easyProducer.ivml.AasMapperUtils.*;
+import static de.iip_ecosphere.platform.configuration.easyProducer.ivml.IvmlUtils.*;
 
 /**
  * Maps an IVML configuration generically into an AAS with references to IIP-Ecosphere.
@@ -145,6 +148,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
     public static final String PRJ_NAME_ALLSERVICES = "AllServices";
     public static final String PRJ_NAME_ALLTYPES = "AllTypes";
     public static final String PRJ_NAME_TECHSETUP = "TechnicalSetup";
+    private static final String APP_SLOT_SERVICES = "services";
     private static final Map<String, String> PROJECT_MAPPING;
     private static final Map<String, String> PARENT_MAPPING;
     private static final Set<String> REQUIRED_TYPES;
@@ -893,8 +897,9 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                         appProject, new FirstDeclTypeSelector(appType));
                     if (null != appVarDecl) {
                         IDecisionVariable var = cfg.getDecision(appVarDecl);
-                        IDecisionVariable svc = var.getNestedElement("services");
+                        IDecisionVariable svc = var.getNestedElement(APP_SLOT_SERVICES);
                         deleteReferenceFromContainerValue(svc, meshVarDecl, var);
+                        cleanDeploymentPlansServices(appProject, null, results);
                         
                         appProjectFile = getIvmlFile(appProject);
                         copies.put(appProject, copyToTmp(appProjectFile));
@@ -919,6 +924,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
             }
             reloadAndValidate(copies);
             getLogger().info("Deleted graph in IVML, app '{}' mesh '{}'", appName, meshName);
+            results.notifyPlanChanges();
             results.notifyChanges("Delete graph", appName + (isNonEmptyString(meshName) ? ", " + meshName : ""));
             notifyChange(meshProject, ConfigurationChangeType.DELETED);
             notifyChange(appProject, ConfigurationChangeType.DELETED);
@@ -926,6 +932,109 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
             throw new ExecutionException(e);
         }
         return null;
+    }
+
+    /**
+     * Returns the specified app project.
+     * 
+     * @param root the root project
+     * @param appName the application name
+     * @param find try to find the project or directly create a new project 
+     * @param create if find fails, create new project
+     * @return the project or <b>null</b> if not found and none shall be created
+     */
+    private Project getAppProject(Project root, String appName, boolean find, boolean create) {
+        String appProjectName = getApplicationProjectName(appName);
+        return findOrCreateProject(root, appProjectName, find, create);
+    }
+
+    /**
+     * Cleans up services in a deployment plan.
+     * 
+     * @param appName the application name
+     * @param results the intermediary model results instance
+     * @throws ModelQueryException if model queries fail
+     * @throws ExecutionException if the execution fails in general
+     */
+    @SuppressWarnings("unused")
+    private void cleanDeploymentPlansServices(String appName, ModelResults results) 
+        throws ModelQueryException, ExecutionException {
+        Project meshProject = results.meshProject;
+        if (null != meshProject) {
+            net.ssehub.easy.varModel.confModel.Configuration cfg = getIvmlConfiguration();
+            Project root = cfg.getProject();
+            Project appProject = results.appProject;
+            if (null == appProject) {
+                appProject = getAppProject(root, appName, true, false);
+            }
+            if (null != appProject) { // clean up deployment plans
+                // find element variable names
+                final IDatatype elementType = ModelQuery.findType(root, "MeshElement", null);
+                Set<AbstractVariable> services = new HashSet<>();
+                IvmlUtils.iterVarDecls(meshProject, v -> {
+                    if (elementType.isAssignableFrom(v.getType())) {
+                        services.add(v);
+                        AbstractVariable var = IvmlUtils.defererence(
+                            IvmlUtils.getNestedValueSafe(cfg.getDecision(v), "impl"));
+                        if (null != var) {
+                            services.add(var);
+                        }
+                    }
+                });
+                cleanDeploymentPlansServices(appProject, services, results);
+            }
+        }
+    }
+    
+    /**
+     * Cleans up services in a deployment plan.
+     * 
+     * @param appProject the application project to clean up
+     * @param services the services that shall remain, may be <b>null</b> or empty for none, i.e., cleanup all 
+     *     service references
+     * @throws ExecutionException if the execution fails in general
+     * @throws ModelQueryException if model queries fail
+     */
+    private void cleanDeploymentPlansServices(Project appProject, Set<AbstractVariable> services, 
+        ModelResults results) throws ExecutionException, ModelQueryException {
+        net.ssehub.easy.varModel.confModel.Configuration cfg = getIvmlConfiguration();
+        Project root = cfg.getProject();
+        final IDatatype deploymentPlanType = ModelQuery.findType(root, "DeploymentPlan", null);
+        IvmlUtils.iterVarDecls(appProject, v -> {
+            if (deploymentPlanType.isAssignableFrom(v.getType())) {
+                IDecisionVariable planDec = cfg.getDecision(v);
+                if (planDec.getValue() instanceof CompoundValue) {
+                    try {
+                        CompoundValue planVal = (CompoundValue) planDec.getValue();
+                        String planId = getStringValue(getNestedSafe(planDec, "id"), "?");
+                        
+                        IDecisionVariable assng = getNestedSafe(planDec, "assignments");
+                        Value assngVal = getValueSafe(assng);
+                        removeFromCollection(assngVal, a -> {
+                            return Boolean.TRUE == removeFromCollection(
+                                getSlotValue(a, "services"), s -> !isRefIn(s, services));
+                        });
+                        planVal.configureValue("assignments", assngVal);
+
+                        IDecisionVariable params = planDec.getNestedElement("parameter");
+                        Value paramsVal = getValueSafe(params);
+                        removeFromCollection(paramsVal, p -> {
+                            return !isRefIn(getSlotValue(p, "service"), services);
+                        });
+                        planVal.configureValue("parameter", paramsVal);
+
+                        planDec.unfreeze(AssignmentState.ASSIGNED);
+                        planDec.setValue(planVal, AssignmentState.FROZEN);
+                        v.setValue(new ConstantValue(planVal)); // and in model for saving
+                        results.planVars.add(v.getName());
+                        
+                        getLogger().info("Cleaned deployment plan '{}'", planId);
+                    } catch (ConfigurationException | CSTSemanticException | ValueDoesNotMatchTypeException e) {
+                        throw new ExecutionException(e);
+                    }
+                }
+            }
+        });
     }
 
     /**
@@ -1053,6 +1162,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
         private Map<DecisionVariableDeclaration, ConfigurationChangeType> changes = new HashMap<>();
         private DecisionVariableDeclaration meshVar;
         private Project appProject;
+        private List<String> planVars = new ArrayList<>();
 
         /**
          * Adds {@code var} to {@link #meshProject} and records the change as of {@code type}.
@@ -1163,6 +1273,13 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
         }
         
         /**
+         * Called to notify all variable names in {@link #planVars} to be {@link #notifyChanges(String, String)}.
+         */
+        private void notifyPlanChanges() {
+            planVars.forEach(v -> notifyChanges("plan", v));
+        }
+        
+        /**
          * Refreshes all decision variable declaration references in the change recording. This may be needed if
          * a model reload has been performed and changes shall be notified with the new/reasoned values instead
          * of the original values.
@@ -1265,7 +1382,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
      */
     private void annotate(Project prj) throws ExecutionException {
         final String attrBindingTime = "bindingTime";
-        if (!IvmlUtils.hasAnnotation(prj, attrBindingTime)) {
+        if (!hasAnnotation(prj, attrBindingTime)) {
             try {
                 final net.ssehub.easy.varModel.model.datatypes.Enum bindingTime 
                     = ModelQuery.findEnum(prj, "BindingTime");
@@ -1299,24 +1416,28 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
         results.recordChanges(results.appProject, null);
         prepareApplicationProject(results.appProject, root, 
             VarModel.INSTANCE.getMatchingModelNames("ServiceMeshPart*"));
-        List<Object> meshes = new ArrayList<Object>();
+        List<AbstractVariable> meshes = new ArrayList<>();
         boolean replaced = false;
         if (results.appProject != null) {
+            String meshName = getStringValue(getNestedSafe(cfg.getDecision(results.meshVar), "name"), "");
             for (int e = 0; e < results.appProject.getElementCount(); e++) {
                 ContainableModelElement elt = results.appProject.getElement(e);
                 if (elt instanceof DecisionVariableDeclaration) {
                     DecisionVariableDeclaration varDecl = (DecisionVariableDeclaration) elt;
+                    if (!isOfCompoundType(varDecl.getType(), "Application")) {
+                        continue;
+                    }
                     IDecisionVariable var = cfg.getDecision(varDecl);
-                    Value val = var.getNestedElement("services").getValue();
+                    Value val = getNestedValueSafe(var, APP_SLOT_SERVICES);
                     if (val instanceof ContainerValue) {
                         ContainerValue cValue = (ContainerValue) val;
                         for (int v = 0; v < cValue.getElementSize(); v++) {
                             Value mVal = cValue.getElement(v);
-                            if (IvmlUtils.isRefWithName(appName, cfg, mVal)) {
+                            if (isRefWithName(meshName, cfg, mVal)) {
                                 replaced = true;
                                 meshes.add(results.meshVar);
                             } else {
-                                meshes.add(mVal); // TODO value conversion?
+                                meshes.add(defererence(mVal));
                             }
                         }
                         results.recordChange(varDecl, ConfigurationChangeType.MODIFIED);
@@ -1332,15 +1453,75 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
             toIdentifier(appName), applicationType, results.appProject);
         results.addToAppProject(appVar, ConfigurationChangeType.CREATED);
         if (appValueEx.length() > 0) {
-            setValue(appVar, appValueEx);
+            setValue(appVar, appValueEx, c -> replaceMeshesInApp(c, meshes));
         }
         results.commitChanges(ConfigurationChangeType.DELETED);
+    }
+    
+    /**
+     * Replaces the meshes in the specified app default value by the given {@code meshes}.
+     * 
+     * @param cst the constraint syntax tree representing the default value
+     * @param meshes the meshes to replace in the default value
+     * @return the default value
+     */
+    private ConstraintSyntaxTree replaceMeshesInApp(ConstraintSyntaxTree cst, List<AbstractVariable> meshes) {
+        if (cst instanceof ConstantValue) {
+            Value val = ((ConstantValue) cst).getConstantValue();
+            if (val instanceof CompoundValue) {
+                CompoundValue cVal = (CompoundValue) val;
+                if (cVal.getSlotNames().contains(APP_SLOT_SERVICES)) { // do not replace if explicitly
+                    cst = replaceMeshesInApp(cVal, cst, meshes);
+                }
+            }
+        }
+        return cst;
+    }
+    
+    /**
+     * Replaces the meshes in the specified app default value by the given {@code meshes}.
+     * 
+     * @param cVal the compound value to replace within
+     * @param cst the constraint syntax tree representing the default value
+     * @param meshes the meshes to replace in the default value
+     * @return the default value
+     */
+    private ConstraintSyntaxTree replaceMeshesInApp(CompoundValue cVal, ConstraintSyntaxTree cst, 
+        List<AbstractVariable> meshes) {
+        try {
+            List<Object> map = new ArrayList<>();
+            // copy slots, services is not there...
+            for (String slot : cVal.getSlotNames()) {
+                if (!APP_SLOT_SERVICES.equals(slot)) {
+                    map.add(slot);
+                    map.add(cVal.getNestedValue(slot));
+                }
+            }
+
+            // construct type, ref values and value
+            net.ssehub.easy.varModel.confModel.Configuration cfg = getIvmlConfiguration();
+            Project root = cfg.getProject();
+            final IDatatype meshType = ModelQuery.findType(root, "ServiceMesh", null);
+            final IDatatype refType = new Reference("", meshType, root);
+            final IDatatype slotType = new net.ssehub.easy.varModel.model.datatypes.Set("", refType, root);
+            Object[] refVals = new Object[meshes.size()];
+            for (int m = 0; m < refVals.length; m++) {
+                refVals[m] = ValueFactory.createValue(refType, meshes.get(m));
+            }
+            map.add(APP_SLOT_SERVICES);
+            map.add(ValueFactory.createValue(slotType, refVals));
+            // turn modified value into new value, into constant cst
+            cVal = (CompoundValue) ValueFactory.createValue(cVal.getType(), map.toArray());
+            cst = new ConstantValue(cVal); // infer happens later
+        } catch (ModelQueryException | ValueDoesNotMatchTypeException e) {
+            getLogger().warn("Cannot set app services: {}", e.getMessage());
+        }
+        return cst;
     }
     
     @Override
     protected Configuration getVilConfiguration() {
         return cfgSupplier.get();
-        //return ConfigurationManager.getVilConfiguration();
     }
     
     @Override
@@ -1357,57 +1538,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
     protected void reloadConfiguration() {
         ConfigurationManager.reload();
     }
-
-    /**
-     * Finds an existing IVML project in {@code scope} with given name or creates a new one with 
-     * default freeze block.
-     * 
-     * @param scope the scope to look for
-     * @param projectName the project name
-     * @param find try to find the project or directly create a new project 
-     * @return the project, created or found
-     */
-    private Project findOrCreateProject(Project scope, String projectName, boolean find) {
-        Project result = find ? ModelQuery.findProject(scope, projectName) : null;
-        if (null == result) {
-            result = new Project(projectName);
-            IFreezable[] freezables = new IFreezable[] {result};
-            // TODO add condition
-            FreezeBlock freeze = new FreezeBlock(freezables, null, null, result);
-            result.add(freeze);
-        }
-        return result;
-    }
     
-    /**
-     * Validates the name of a node and if there is none, sets a pseudo name based on {@code count}.
-     * 
-     * @param node the node to validate
-     * @param count unique node counter per mesh
-     * @return the name of {@code node}
-     */
-    private String validateName(IvmlGraphNode node, int count) {
-        if (node.getName().length() == 0) { // just a fallback
-            node.setName(String.valueOf(count));
-        }
-        return node.getName();
-    }
-    
-    /**
-     * Returns the IVML variable that holds the implementation of {@code n}.
-     * 
-     * @param node the graph node
-     * @param services the known services
-     * @return the variable
-     */
-    private AbstractVariable getImplVar(IvmlGraphNode node, ServiceMap services) {
-        AbstractVariable implVar = IvmlUtils.findServiceVar(services, node.getImpl()); // initial impl
-        if (null == implVar && node.getVariable() != null) { // fallback
-            implVar = node.getVariable().getDeclaration();
-        }
-        return implVar;
-    }
-
     /**
      * Creates a mesh project for {@code graph}.
      * 
@@ -1433,7 +1564,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
         final IDatatype connectorType = ModelQuery.findType(root, "MeshConnector", null);
         final IDatatype serviceType = ModelQuery.findType(root, "ServiceBase", null);
         final IDatatype meshType = ModelQuery.findType(root, "ServiceMesh", null);
-        ServiceMap services = IvmlUtils.collectServices(cfg, serviceType);
+        ServiceMap services = collectServices(cfg, serviceType);
         Map<IvmlGraphNode, DecisionVariableDeclaration> nodeMap = new HashMap<>();
         Map<DecisionVariableDeclaration, String> valueMap = new HashMap<>();
         List<DecisionVariableDeclaration> sources = new ArrayList<>();
@@ -1449,7 +1580,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
             DecisionVariableDeclaration nodeVar = new DecisionVariableDeclaration(toId("node_" 
                 + validateName(n, nodeMap.size())), type, results.meshProject);
             String nodeValEx = "{pos_x=" + n.getXPos() + ",pos_y=" + n.getYPos() 
-                + ",impl=" + IvmlUtils.getVarNameSafe(getImplVar(n, services), "null")
+                + ",impl=" + getVarNameSafe(getImplVar(n, services), "null")
                 + ",next = {";
             valueMap.put(nodeVar, nodeValEx);
             results.addToMeshProject(nodeVar, ConfigurationChangeType.CREATED);
@@ -1593,16 +1724,16 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
             //IDatatype varType = null == var.getValue() || var.getValue() == NullValue.INSTANCE 
             //    ? decl.getType() : var.getValue().getType(); // including null values causes reasoning issues
             IDatatype rVarType = DerivedDatatype.resolveToBasis(varType);
-            String lang = IvmlUtils.getLang();
+            String lang = getLang();
             String semanticId = null;
             String displayName = null;
             for (int a = 0; a < var.getAttributesCount(); a++) {
                 IDecisionVariable attribute = var.getAttribute(a);
                 String attributeName = attribute.getDeclaration().getName();
                 if ("semanticId".equals(attributeName)) {
-                    semanticId = IvmlUtils.getStringValueEmptyNull(attribute);
+                    semanticId = getStringValueEmptyNull(attribute);
                 } else if ("displayName".equals(attributeName)) {
-                    displayName = IvmlUtils.getStringValueEmptyNull(attribute);
+                    displayName = getStringValueEmptyNull(attribute);
                 }
             }
             SubmodelElementContainerBuilder varBuilder;
@@ -1630,7 +1761,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
             } else {
                 String propName = id == null ? varName : id;
                 varBuilder = builder.createSubmodelElementCollectionBuilder(AasUtils.fixId(propName));
-                Object aasValue = IvmlUtils.getValue(var);
+                Object aasValue = getValue(var);
                 varType.accept(TYPE_VISITOR); // resolved anyway
                 Type aasType = TYPE_VISITOR.getAasType();
                 PropertyBuilder pb = varBuilder.createPropertyBuilder(AasUtils.fixId("varValue")); // reserved prop name
@@ -1707,7 +1838,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
             .setValue(Type.BOOLEAN, var.getDeclaration().isConstant())
             .build();
         varBuilder.createPropertyBuilder(AasUtils.fixId(metaShortId.apply("template")))
-            .setValue(Type.BOOLEAN, IvmlUtils.isInTemplate(var))
+            .setValue(Type.BOOLEAN, isInTemplate(var))
             .build();
         IDatatype type = var.getValue() != null ? var.getValue().getType() : varType;
         String declaredTypeName = IvmlDatatypeVisitor.getUnqualifiedType(var.getDeclaration().getType());
@@ -1728,7 +1859,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
         try {
             IDatatype serviceType = ModelQuery.findType(var.getConfiguration().getProject(), "ServiceBase", null);
             if (null != serviceType && serviceType.isAssignableFrom(varType)) {
-                String serviceId = IvmlUtils.getStringValue(var.getNestedElement("id"), "");
+                String serviceId = getStringValue(var.getNestedElement("id"), "");
                 Registry reg = AasPartRegistry.getIipAasRegistry();
                 AasPartRegistry.addServiceAasEndpointProperty(reg, varBuilder, metaShortId.apply("Aas"), serviceId);
             }

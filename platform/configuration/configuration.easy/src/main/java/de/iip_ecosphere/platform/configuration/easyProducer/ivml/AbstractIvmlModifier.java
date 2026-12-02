@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -100,7 +101,7 @@ public abstract class AbstractIvmlModifier implements DecisionVariableProvider {
 
     public static final Predicate<Project> ANY_PROJECT_FILTER = p -> true;
     public static final Predicate<Project> NO_TEMPLATE_FILTER = p -> !IvmlUtils.isTemplate(p);
-    private static final boolean DEBUG_WRITE = false;
+    private static final boolean DEBUG_WRITE = true;
 
     private static final EmitFilter EMIT_FILTER = (var, val) -> {
         boolean emit = true;
@@ -1393,9 +1394,26 @@ public abstract class AbstractIvmlModifier implements DecisionVariableProvider {
      * @throws ExecutionException if parsing, evaluating or assigning fails
      */
     protected void setValue(AbstractVariable var, String expression) throws ExecutionException {
+        setValue(var, expression, null);
+    }
+    
+    /**
+     * Changes the value of the variable declaration {@code var} by parsing {@code expression}.
+     * 
+     * @param var the variable to change, may be a top-level variable and {@code expression} may be a compound 
+     *   value expression
+     * @param expression the IVML expression
+     * @param intereceptor intercepts the value creation, may be <b>null</b> for none
+     * @throws ExecutionException if parsing, evaluating or assigning fails
+     */
+    protected void setValue(AbstractVariable var, String expression, 
+        Function<ConstraintSyntaxTree, ConstraintSyntaxTree> interceptor) throws ExecutionException {
         try {
             IDatatype type = var.getType();
             ConstraintSyntaxTree cst = createExpression(type, expression, var.getProject());
+            if (null != interceptor) {
+                cst = interceptor.apply(cst);
+            }
             cst.inferDatatype();
             var.setValue(cst);
         } catch (ValueDoesNotMatchTypeException | CSTSemanticException e) {
