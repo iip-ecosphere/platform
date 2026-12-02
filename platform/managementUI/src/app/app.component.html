@@ -20,7 +20,7 @@
 </mat-toolbar>
 
 
-<nav mat-tab-nav-bar class="mainMenu">
+<nav mat-tab-nav-bar [tabPanel]="mainTabPanel" class="mainMenu">
   <a mat-tab-link [routerLink]="'resources'"> Resources </a>
   <a mat-tab-link [routerLink]="'list'"> 
     Configuration (
@@ -46,7 +46,7 @@
   <a mat-tab-link (click)="logout($event)" *ngIf="showLogout()"> logout </a>
 </nav>
 
-<mat-tab-nav-panel>
+<mat-tab-nav-panel #mainTabPanel>
   <router-outlet></router-outlet>
 </mat-tab-nav-panel>
 

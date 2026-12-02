@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output } from '@angular/core';
-import { Resource, editorInput, configMeta, metaTypes, DR_type, IvmlRecordValue, ResourceAttribute, MT_metaAbstract, MT_metaType } from 'src/interfaces';
+import { Resource, editorInput, configMeta, metaTypes, DR_type, IvmlRecordValue, ResourceAttribute, MT_metaAbstract, MT_metaType, MT_varValue } from 'src/interfaces';
 import { DataUtils, EditorPartition, Utils, WIDTH_CARD, WIDTH_CARD_GRID } from 'src/app/services/utils.service';
 import { EditorComponent } from '../editor.component';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -19,7 +19,8 @@ export class InputRefSelectComponent extends Utils implements OnInit {
   @Input() meta: Resource | undefined;
   @Input() rows: number = -1; // unset, calculate
   @Output() saveEvent = new EventEmitter<SaveEvent>();
-  
+  @Input() applicationValue: any = null;
+
   textInput: string | null = null;
   isSetOf = false;
   isSequenceOf = false;
@@ -33,6 +34,8 @@ export class InputRefSelectComponent extends Utils implements OnInit {
   actualRows : number = 2;
   selectedType: Resource | undefined;
   fieldsMeta: Resource | undefined;
+  allServices: any;
+  allApplications: any;
 
   constructor(private api: ApiService, public subDialog: MatDialog, private ivmlFormatter: IvmlFormatterService) { 
     super();
@@ -175,9 +178,13 @@ export class InputRefSelectComponent extends Utils implements OnInit {
       for (let dep of response.value) {
         if (dep.idShort && metaTypes.indexOf(dep.idShort) === -1) {
           if (type == 'MeshElement') {
-            this.updateServiceName(dep);
+            if (await this.isServiceInMesh(dep)) {
+              this.updateServiceName(dep);
+              this.references.push(dep);
+            }
+          } else {
+            this.references.push(dep);
           }
-          this.references.push(dep);
         }
       }
     }
@@ -301,21 +308,48 @@ export class InputRefSelectComponent extends Utils implements OnInit {
     return reference.idShort;
   }
 
-  async updateServiceName(dep: any): Promise<any> {
-    let services = (await this.ivmlFormatter.getCacheType('ServiceBase'));
+  private async updateServiceName(dep: any) {
+    this.allServices = (await this.ivmlFormatter.getCacheType('ServiceBase'));
+    this.allApplications = (await this.ivmlFormatter.getCacheType('Application'));
+
+    let impl = DataUtils.getVarValueProperty(dep.value, 'impl');
     let name = dep.value?.find((item: { idShort: string; }) => item.idShort == 'name');
     let nameValue = name?.value?.find((item: { idShort: string; }) => item.idShort == 'varValue');
     
-    let impl = dep.value?.find((item: { idShort: string; }) => item.idShort == 'impl');
-    let implValue = impl?.value?.find((item: { idShort: string; }) => item.idShort == 'varValue');
-    if (impl && implValue.idShort) {
-      let service = services.value.find((item: { idShort: string; }) => item.idShort == implValue.value);
+    // let impl = dep.value?.find((item: { idShort: string; }) => item.idShort == 'impl');
+    // let implValue = impl?.value?.find((item: { idShort: string; }) => item.idShort == 'varValue');
+    if (impl) {
+      let service = this.allServices.value.find((item: { idShort: string; }) => item.idShort == impl);
       let serviceValue = service.value.find((item: { idShort: string; }) => item.idShort == 'name');
       let serviceName = serviceValue.value.find((item: { idShort: string; }) => item.idShort == 'varValue');
       nameValue.value = serviceName.value;
     }
+    
   }
 
+  getApplicationMesh(application: any) {
+    const services = DataUtils.getPropertyValue(application.value, "services");
+    const serviceId = DataUtils.getPropertyValue(services, "var_0");
+    return DataUtils.getPropertyValue(serviceId, MT_varValue);
+  }
+  
+  meshServices: any;
+
+  private async isServiceInMesh(dep: any) : Promise<boolean> {
+    if (!this.applicationValue) {
+      return false;
+    }
+    this.allApplications = (await this.ivmlFormatter.getCacheType('Application'));
+    
+    const application = this.allApplications.value.find((app: any) => app.idShort == this.applicationValue["idShort"]);
+    const meshName = this.getApplicationMesh(application);
+
+    if (!this.meshServices) {
+      this.meshServices = (await this.ivmlFormatter.getMeshServices(meshName, "ivmlVar"));
+    }
+    
+    return this.meshServices.has(dep.idShort);
+  }
 }
 
 export interface SaveEvent {

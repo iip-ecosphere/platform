@@ -296,7 +296,7 @@ export class DeploymentPlansComponent extends Utils implements OnInit {
 
   public async del(item: any) {
     this.snackBar.open(
-      `Deleting: ${item.idShort}`,
+      `Deleting: ${item.idShort} ...`,
       undefined,
       { 
         duration: 7000,

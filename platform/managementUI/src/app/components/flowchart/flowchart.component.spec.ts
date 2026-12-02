@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatInputModule } from '@angular/material/input';
 import { EnvConfigService } from '../../services/env-config.service';
+import { MatTabsModule } from '@angular/material/tabs';
 
 describe('FlowchartComponent', () => {
 
@@ -25,7 +26,8 @@ describe('FlowchartComponent', () => {
             FormsModule,
             MatIconModule,
             MatCardModule,
-            MatInputModule],
+            MatInputModule,
+            MatTabsModule],
         providers: [
             { provide: MatDialogRef, useValue: {} },
             { provide: MAT_DIALOG_DATA, useValue: [] },

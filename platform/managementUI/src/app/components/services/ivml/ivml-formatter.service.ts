@@ -1,7 +1,7 @@
 //import { type } from 'os';
-import { InputVariable, primitiveDataTypes, IVML_TYPE_PREFIX_enumeration, JsonPlatformOperationResult, IvmlRecordValue, IVML_TYPE_String, IVML_TYPE_Boolean, IvmlValue, UserFeedback, uiGroup, configMetaContainer, MT_metaTypeKind, MTK_enum, configMetaEntry, editorInput, Resource, metaTypes, DR_displayName, MTK_derived, MT_metaRefines, MT_metaDefault, MTK_compound, MT_metaAbstract, MTK_primitive, MTK_langString, IVML_TYPE_NonEmptyString, MT_metaRequired, CacheEntry, ResourceAttribute, MTK_container } from 'src/interfaces';
+import { InputVariable, primitiveDataTypes, IVML_TYPE_PREFIX_enumeration, JsonPlatformOperationResult, IvmlRecordValue, IVML_TYPE_String, IVML_TYPE_Boolean, IvmlValue, UserFeedback, uiGroup, configMetaContainer, MT_metaTypeKind, MTK_enum, configMetaEntry, editorInput, Resource, metaTypes, DR_displayName, MTK_derived, MT_metaRefines, MT_metaDefault, MTK_compound, MT_metaAbstract, MTK_primitive, MTK_langString, IVML_TYPE_NonEmptyString, MT_metaRequired, CacheEntry, ResourceAttribute, MTK_container, SubmodelElementCollection, MT_varValue } from 'src/interfaces';
 import { Injectable } from '@angular/core';
-import { AAS_OP_PREFIX_SME, AAS_TYPE_STRING, ApiService, GRAPHFORMAT_DRAWFLOW, IDSHORT_SUBMODEL_CONFIGURATION } from '../../../services/api.service';
+import { AAS_OP_PREFIX_SME, AAS_TYPE_STRING, ApiService, GRAPHFORMAT_DRAWFLOW, GRAPHFORMAT_IVML_NODELIST, IDSHORT_SUBMODEL_CONFIGURATION } from '../../../services/api.service';
 import { DataUtils, EditorPartition, UtilsService } from '../../../services/utils.service';
 
 @Injectable({
@@ -1094,6 +1094,85 @@ export class IvmlFormatterService extends UtilsService {
     const raw = creationData["isConst"]?.value;
     delete creationData["isConst"];
     return raw === true || raw === "true";
+  }
+
+  /**
+   * Get services in Mesh
+   * 
+   * @param meshName the name of Mesh
+   * @returns Array of services in Mesh 
+   */
+  public async getMeshServices(meshName: string, varValue: string): Promise<Set<string>> {
+    let serviceMeshes = await this.api.getConfiguredServiceMeshes();
+    const selectedMesh = serviceMeshes.value.find(
+      (mesh: any) => mesh.idShort === meshName
+    );
+
+    if (!selectedMesh) {
+      return new Set<string>();
+    }
+
+    const nodes = DataUtils.getPropertyValue(
+      selectedMesh.value, GRAPHFORMAT_IVML_NODELIST
+    );
+
+    if (!nodes) {
+      return new Set<string>();
+    }
+
+    const nodeNames = new Set<string>(
+      JSON.parse(nodes).map((node: any) => node[varValue])
+    );
+
+    return nodeNames;
+  }
+
+  /**
+   * Check if the Mesh's services is used in any deployment plans
+   * 
+   * @param meshName the name of the Mesh
+   * @returns if used it returns true
+   */
+  public async isUsedInDeploymentPlans(meshName: string): Promise<boolean> {
+    const nodeNames = (await this.getMeshServices(meshName, "ivmlVar"));
+    const planServices = (await this.getDeploymentPlanServices());
+
+    return planServices.some(service => nodeNames.has(service));
+  }
+
+  /**
+   * Get all the services in all deployment plans
+   * 
+   * @returns all the services in all deployment plans
+   */
+  private async getDeploymentPlanServices(): Promise<string[]> {
+    let deploymentPlans = await this.getCacheType("DeploymentPlan");
+    if (!deploymentPlans) {
+      return [];
+    }
+
+    let Plans = deploymentPlans.value.filter((plan: any) => {
+      const disabled = DataUtils.getPropertyValue(plan.value, "disabled");
+      return !DataUtils.getPropertyValue(disabled, MT_varValue);
+    });
+
+    return Plans
+      .flatMap((plan: any) =>
+        DataUtils.getPropertyValue(plan.value, "assignments")
+      )
+      .filter((assignment: any) =>
+        assignment.idShort.startsWith("assignments")
+      )
+      .flatMap((assignment: any) =>
+        DataUtils.getPropertyValue(assignment.value, "services")
+      )
+      .filter((service: any) =>
+        service.idShort.startsWith("var")
+      )
+      .map((service: any) =>
+        DataUtils.getPropertyValue(service.value, MT_varValue)
+      )
+      .filter(Boolean);
   }
 
 }

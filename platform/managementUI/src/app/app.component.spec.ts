@@ -6,6 +6,7 @@ import { AppComponent } from './app.component';
 import {} from '@angular/common/http';
 import { EnvConfigService } from './services/env-config.service';
 import { provideHttpClient } from '@angular/common/http';
+import { MatTabsModule } from '@angular/material/tabs';
 
 describe('AppComponent', () => { // TODO starts failing in angular 18, preserveSymlinks does not help here
 
@@ -17,7 +18,8 @@ describe('AppComponent', () => { // TODO starts failing in angular 18, preserveS
     await TestBed
       .configureTestingModule({
         imports: [
-          RouterTestingModule
+          RouterTestingModule,
+          MatTabsModule
         ],
         declarations: [
           AppComponent

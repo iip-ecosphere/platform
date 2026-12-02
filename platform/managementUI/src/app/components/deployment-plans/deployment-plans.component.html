@@ -16,10 +16,11 @@
         <span class="row-title" id="data.idShort">
           {{getId(plan)}}
         </span>
+        <span *ngIf="!getEnabled(plan)" class="subtext" id="data.description"> (Disabled)</span>
         <br>
         <span class="subtext" id="data.description"> {{getDescription(plan)}}</span>
         <br>
-        <span class="subtext" id="data.description"> {{getPlanType(plan)}}</span>
+        <span class="subtext" id="data.description"> {{getPlanType(plan)}}</span>        
       </td>
 
       <td *ngIf="!isArtifact(plan)" class="cell-with-button">
