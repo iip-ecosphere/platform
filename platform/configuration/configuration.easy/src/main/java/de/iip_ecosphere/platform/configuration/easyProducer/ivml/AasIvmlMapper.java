@@ -956,7 +956,6 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
      * @throws ModelQueryException if model queries fail
      * @throws ExecutionException if the execution fails in general
      */
-    @SuppressWarnings("unused")
     private void cleanDeploymentPlansServices(String appName, ModelResults results) 
         throws ModelQueryException, ExecutionException {
         Project meshProject = results.meshProject;
@@ -1008,6 +1007,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                         CompoundValue planVal = (CompoundValue) planDec.getValue();
                         String planId = getStringValue(getNestedSafe(planDec, "id"), "?");
                         
+                        //planDec.unfreeze(AssignmentState.ASSIGNED);
                         IDecisionVariable assng = getNestedSafe(planDec, "assignments");
                         Value assngVal = getValueSafe(assng);
                         removeFromCollection(assngVal, a -> {
@@ -1023,13 +1023,11 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                         });
                         planVal.configureValue("parameter", paramsVal);
 
-                        planDec.unfreeze(AssignmentState.ASSIGNED);
-                        planDec.setValue(planVal, AssignmentState.FROZEN);
+                        //planDec.setValue(planVal, AssignmentState.FROZEN); // overrides parts ??
                         v.setValue(new ConstantValue(planVal)); // and in model for saving
                         results.planVars.add(v.getName());
-                        
                         getLogger().info("Cleaned deployment plan '{}'", planId);
-                    } catch (ConfigurationException | CSTSemanticException | ValueDoesNotMatchTypeException e) {
+                    } catch (CSTSemanticException | ValueDoesNotMatchTypeException e) {
                         throw new ExecutionException(e);
                     }
                 }
@@ -1112,6 +1110,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                     meshFile = getIvmlFile(results.meshProject);
                     copies.put(results.meshProject, copyToTmp(meshFile));
                 }
+                cleanDeploymentPlansServices(appName, results);
                 if (doApp) {
                     appFile = getIvmlFile(results.appProject);
                     copies.put(results.appProject, copyToTmp(appFile));
@@ -1132,7 +1131,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                 if (doApp) {
                     results.notifyChanges("app", appName);
                 }
-                
+                results.notifyPlanChanges();
             } catch (ModelQueryException | ModelManagementException e) {
                 getLogger().info("Setting graph in IVML app {} = {}, mesh '{}', format {}: {}", 
                     appName, appValueEx, meshName, format, e.getMessage()); // no graph, may become too long

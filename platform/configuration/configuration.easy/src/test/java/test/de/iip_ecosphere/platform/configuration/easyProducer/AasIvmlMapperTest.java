@@ -569,8 +569,6 @@ public class AasIvmlMapperTest extends TestWithPlugin {
         setupIvmlFiles(); // revert changes
     }
     
-    // checkstyle: stop method length check
-
     /**
      * Asserts that all keys in {@code value} have a corresponding change entry in {@code mapper}. Clears the changes
      * on {@code mapper}.
@@ -680,18 +678,18 @@ public class AasIvmlMapperTest extends TestWithPlugin {
     }
     
     /**
-     * Tests the set/delete graph functions.
+     * Sets up a test graph.
      * 
-     * @throws IOException if copying/resetting files fails
-     * @throws ExecutionException if setting graphs fails
+     * @param format the graph format to use
+     * @return the set up graph in the returned IVML mapper instance
+     * @throws ExecutionException if creating variables fails
      */
-    @Test
-    public void testChangeGraph() throws IOException, ExecutionException {
-        assumeFalse(AbstractIvmlTests.isIipBuildInitial()); // first build, allow for initialization
-        InstantiationConfigurer configurer = new NonCleaningInstantiationConfigurer(MODEL_NAME, 
-            ivmlFolder, FileUtils.getTempDirectory());
-        ConfigurationLifecycleDescriptor lcd = startEasyValidate(configurer);
-        DrawflowGraphFormat drawflowFormat = new DrawflowGraphFormat();
+    private MyAasIvmlMapper setupGraph(GraphFormat format) throws ExecutionException {
+        MyAasIvmlMapper mapper = getInstance(true);
+        mapper.addGraphFormat(format);
+        mapper.createVariable("graphRec1", "RecordType", false, "{}");
+        mapper.createVariable("graphSrc", "JavaService", false, ivmlGraphSource());
+        mapper.createVariable("graphSnk", "JavaService", false, ivmlGraphSink());
         
         DefaultGraph graph = new DefaultGraph(null);
         DefaultNode n1 = new DefaultNode(null);
@@ -706,14 +704,24 @@ public class AasIvmlMapperTest extends TestWithPlugin {
         n1.addEdge(e1);
         n2.addEdge(e1);
 
-        MyAasIvmlMapper mapper = getInstance(true);
-        mapper.addGraphFormat(drawflowFormat);
+        mapper.setGraph("myTestApp", ivmlApp(), "myTestMesh", format.getName(), format.toString(graph));
+        return mapper;
+    }
+    
+    /**
+     * Tests the set/delete graph functions.
+     * 
+     * @throws IOException if copying/resetting files fails
+     * @throws ExecutionException if setting graphs fails
+     */
+    @Test
+    public void testChangeGraph() throws IOException, ExecutionException {
+        assumeFalse(AbstractIvmlTests.isIipBuildInitial()); // first build, allow for initialization
+        InstantiationConfigurer configurer = new NonCleaningInstantiationConfigurer(MODEL_NAME, 
+            ivmlFolder, FileUtils.getTempDirectory());
+        ConfigurationLifecycleDescriptor lcd = startEasyValidate(configurer);
         
-        mapper.createVariable("graphRec1", "RecordType", false, "{}");
-        mapper.createVariable("graphSrc", "JavaService", false, ivmlGraphSource());
-        mapper.createVariable("graphSnk", "JavaService", false, ivmlGraphSink());
-        mapper.setGraph("myTestApp", ivmlApp(), "myTestMesh", drawflowFormat.getName(), drawflowFormat.toString(graph));
-
+        MyAasIvmlMapper mapper = setupGraph(new DrawflowGraphFormat());
         assertIvmlFileChange("AllTypes", false, "graphRec1");
         assertIvmlFileChange("AllServices", false, "graphSrc", "graphSnk");
         assertIvmlFileChange("meshes/ServiceMeshPartMyTestMesh", false, "myTestMesh", "graphSrc", "Sink");
@@ -743,9 +751,40 @@ public class AasIvmlMapperTest extends TestWithPlugin {
         stopEasy(lcd);
         setupIvmlFiles(); // revert changes
     }
-    
-    // checkstyle: resume method length number check
 
+    /**
+     * Tests the graph changing functions, in particular cleaning up relations between app, graph and deployment plan.
+     * 
+     * @throws IOException if copying/resetting files fails
+     * @throws ExecutionException if setting graphs fails
+     */
+    @Test
+    public void testChangeGraphDelete() throws IOException, ExecutionException {
+        assumeFalse(AbstractIvmlTests.isIipBuildInitial()); // first build, allow for initialization
+        InstantiationConfigurer configurer = new NonCleaningInstantiationConfigurer(MODEL_NAME, 
+            ivmlFolder, FileUtils.getTempDirectory());
+        ConfigurationLifecycleDescriptor lcd = startEasyValidate(configurer);
+
+        DrawflowGraphFormat format = new DrawflowGraphFormat();
+        MyAasIvmlMapper mapper = setupGraph(format);
+        mapper.createVariable("deploymentPlan_test", "DeploymentPlan", false, 
+            ivmlDeploymentPlanValue("myTestApp", List.of("node_graphSrc", "node_Sink"), 
+                List.of("graphSrc", "graphSnk")));
+
+        DefaultGraph graph = new DefaultGraph(null);
+        DefaultNode n1 = new DefaultNode(null);
+        n1.setName("graphSrc");
+        n1.setImpl("graphSrc");
+        graph.addNode(n1);
+        // overwrite graph
+        mapper.setGraph("myTestApp", ivmlApp(), "myTestMesh", format.getName(), format.toString(graph));
+        mapper.assertChangesCount(c -> c >= 2); // + deployment plan
+        mapper.clearChanges();
+
+        stopEasy(lcd);
+        setupIvmlFiles(); // revert changes
+    }
+    
     /**
      * Tests the create/delete variable function.
      * 
