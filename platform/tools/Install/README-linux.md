@@ -6,7 +6,7 @@ For the platform to work, ensure that the required software is installed:
 - Apache Maven (version 3.9.7)
 - Python (version 3.9.21)
 
->Please note that the software versions may have changed. The most current versions are listed in the platform prerequisites documentation: [Prerequisites](https://github.com/iip-ecosphere/platform/blob/main/platform/documentation/PREREQUISITES.md).
+>Please note that the software versions may have changed, e.g., we still use maven 3.9.7 here while official builds are done with 3.9.16. Currently, you may use either. The most current versions are listed in the platform prerequisites documentation: [Prerequisites](https://github.com/iip-ecosphere/platform/blob/main/platform/documentation/PREREQUISITES.md).
 
 ```bash
 # Install Java JDK 17
