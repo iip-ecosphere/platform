@@ -37,7 +37,7 @@ So far, oktoflow was successfully installed in the following combinations:
 The [install package](../tools/Install/README.md) offers scripts for step-wise installing the prerequisites as well as more details on the installation.
 
 - [JDK 21](https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.2%2B13) (tested with JDK 21.0.2), [JDK 17](https://github.com/adoptium/temurin17-binaries/releases/tag/jdk-17.0.10%2B7) (tested with JDK 17.0.10); either one in in path, evironment variable ``JAVA_HOME`` set to JDK installation directory
-- Maven 3.9.7 in path
+- Maven 3.9.7 (or more recent as on the CI 3.9.16) in path
 - Python in path with the following packages (required if Python services are used, required for building and basic operations) 
 
 | Python     | 3.8.10 | 3.9.21 | 3.13.5   |
