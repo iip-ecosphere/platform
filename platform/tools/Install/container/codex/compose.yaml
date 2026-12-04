@@ -1,0 +1,37 @@
+services:
+
+  oktoflow:
+    image: codex-local:latest
+    container_name: codex-oktoflow
+    working_dir: /workspace
+    volumes:
+      - /home/kodex/git/oktoflow:/workspace
+      - /home/kodex/codex/oktoflow:/home/codex/.codex
+      - /home/kodex/codex/oktoflow/m2:/home/codex/.m2
+      - /home/kodex/codex/oktoflow/npm:/home/codex/.npm
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stdin_open: true
+    tty: true
+    init: true
+    shm_size: '1gb'
+  easy:
+    image: codex-local:latest
+    container_name: codex-easy
+    working_dir: /workspace
+    environment:
+      MAVEN_HOME: /opt/maven-tycho
+      PATH: /opt/maven-tycho/bin:/opt/java/bin:/opt/node/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    volumes:
+      - /home/kodex/git/easy:/workspace
+      - /home/kodex/codex/easy:/home/codex/.codex
+      - /home/kodex/codex/easy/m2:/home/codex/.m2
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stdin_open: true
+    tty: true
+    init: true

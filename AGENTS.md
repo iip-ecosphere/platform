@@ -1,0 +1,36 @@
+# Repository Guidelines
+
+## Project Structure & Module Organization
+
+The oktoflow platform lives under `platform/`. Java components are grouped by responsibility in directories such as `connectors/`, `transport/`, `services/`, `support/`, and `configuration/`. Within Maven modules, use `src/main/java` and `src/main/resources` for production code and resources, and `src/test/java` and `src/test/resources` for tests and fixtures. Shared test infrastructure lives in `platform/tests/`. The Angular management UI keeps code in `platform/managementUI/src/app/` and assets in `src/assets/` within that module. See `platform/examples/` for sample applications and `platform/documentation/` for developer documentation.
+
+## Build, Test, and Development Commands
+
+- Run Maven 3.9.16 with JDK 21. Maven 3.9.7 also works and is the version pinned in the development container. Confirm the Maven and JDK versions with `mvn -version`. See the [build notes](README.md) and [development container configuration](platform/tools/Install/container/DevContainer/Dockerfile).
+- The [platform parent POM](platform/platformDependencies/pom.xml) sets `maven.compiler.source` and `maven.compiler.target` to `17`. Keep Java source and bytecode at the Java 17 level for modules that inherit these settings.
+- Run `mvn -f platform/support/support/pom.xml test` from the repository root to test that module. Substitute the POM for the component you changed.
+- Run `mvn install` from a Maven module to build it, run its configured tests, and install its artifacts into the local Maven repository.
+- From `platform/managementUI/`, run `npm install` to install dependencies, `npm start` to serve the UI locally, and `npm run build` to build it. Follow the module README for backend setup.
+
+## Coding Style & Naming Conventions
+
+Use four spaces for Java indentation and a 120-character line limit. Import `platform/platformDependencies/iipCodeFormatter.xml` into Eclipse and use the Checkstyle rules in `iipCodeConventions.xml` from the same directory. Fix Checkstyle errors before committing. Copy the license header from a neighboring Java file and document API contracts with Javadoc. Use `de.oktoflow.platform` for new production packages and follow adjacent package names in existing modules. In the UI, use two-space indentation and single quotes in TypeScript.
+
+## Testing Guidelines
+
+Name JUnit tests `*Test.java` and follow the module’s `AllTests.java` suite where present. Use ephemeral ports for network tests. Keep Angular Jasmine specs alongside their code as `*.spec.ts` and run them with `npm test` through Karma. Run `mvn install` in the UI module to provision the backend for the full suite.
+
+## UI testing
+
+ Google Chrome is installed and supports graphical UI testing. 
+ A permanent Xvfb display is available at DISPLAY=:99.
+ Use the executable specified by CHROME_BIN.
+ CHROME_BIN points to a container-specific Chrome wrapper
+ that disables the Chrome sandbox and first-run dialogs.
+ Regular Chrome can be used without headless mode.
+ D-Bus warnings during Chrome startup are expected.
+ Do not start an additional Xvfb instance.
+
+## Commit & Pull Request Guidelines
+
+Recent commits use short, plain-language subjects. Name the affected component or behavior. In pull requests, summarize the change and verification, link related issues when available, and include screenshots for visible UI changes.

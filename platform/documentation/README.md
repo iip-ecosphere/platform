@@ -37,6 +37,10 @@ This folder contains the documentation of the okotflow platform.
 * **CI and SNAPSHOT deployment** currently are done via SSE-CI/SSE-Maven-Repo. For legacy reasons on the CI server Jenkins, we add a ``build-jk.xml`` ANT file that executes/configures Maven and deploys the artifacts.
 * **Docker deployment**: Currently, basic installation/demonstration/development containers are built and deployed automatically using a github action script. The script can be triggered manually and will be triggered automatically when a new version of the platform is created. Two Docker containers (one including the platform servers and a setup for a resource on the same machine and one for the CLI) are built and deployed automatically with suffix ".latest" to DockerHub, similarly for a Linux development container including EASy-Producer. Docker containers of (intermediate) "milestone" builds shall be achieved on DockerHub with the respective date (see [readme](https://github.com/iip-ecosphere/platform/blob/main/platform/tools/Install/container/readme.txt) in the install package).
 
+## Agent-based development
+
+An `AGENTS.md` for ChatGPT codex is provided in the root folder of oktoflow. A [container-based setup](../Install/container/codex)) can be found in the Install project.
+
 ## Further documents 
 * [Listing of administrative actions](../documentation/ACTIONS.md).
 * [Guideline on how to create platform releases](../documentation/RELEASE.md)
