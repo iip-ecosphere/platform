@@ -1403,7 +1403,7 @@ public abstract class AbstractIvmlModifier implements DecisionVariableProvider {
      * @param var the variable to change, may be a top-level variable and {@code expression} may be a compound 
      *   value expression
      * @param expression the IVML expression
-     * @param intereceptor intercepts the value creation, may be <b>null</b> for none
+     * @param interceptor intercepts the value creation, may be <b>null</b> for none
      * @throws ExecutionException if parsing, evaluating or assigning fails
      */
     protected void setValue(AbstractVariable var, String expression, 
