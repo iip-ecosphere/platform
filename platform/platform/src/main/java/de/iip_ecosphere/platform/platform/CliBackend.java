@@ -734,7 +734,7 @@ class CliBackend {
      * @param plan the plan
      * @return the URI
      * @throws URISyntaxException if no URI can be constructed due to syntax errors
-     * @see {@link #toUri(String, Function)}
+     * @see #toUri(String, Function)
      * @see #validateArtifact(File)
      */
     private static URI toArtifactUri(ServiceDeploymentPlan plan) throws URISyntaxException {
