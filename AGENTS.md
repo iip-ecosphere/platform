@@ -17,6 +17,7 @@ The oktoflow platform lives under `platform/`. Java components are grouped by re
 - Module `build-jk.xml` files such as the OPC UA connector wrapper import `${user.home}/macros.xml` on the Jenkins agent. The shared `macros.xml` and `global-build.properties` come from [SSEHUB/EASyProducer’s EASyBuildProperties directory](https://github.com/SSEHUB/EASyProducer/tree/master/EASyBuildProperties).
 - The shared `mvnPlain` macro sets `inCI=true` and `jacoco.skip=false` on the Maven JVM. Check the module wrapper for Maven command-line arguments that override the shared settings. See [macros.xml](https://github.com/SSEHUB/EASyProducer/blob/master/EASyBuildProperties/macros.xml).
 - Read-only access to the SSE Jenkins jobs and build logs is approved for CI investigations. Use the job’s `consoleText` log to check the Maven steps and post-build publisher output. See the [SSE Jenkins IIP-Ecosphere view](https://jenkins-2.sse.uni-hildesheim.de/view/IIP-Ecosphere/).
+- `TestWithPlugin` deliberately loads already-built plugins from sibling modules in a full workspace to avoid rebuilding them through Maven. This can hide a missing test dependency in the module POM. Sparse Jenkins checkouts may lack those sibling build outputs and rely on Maven to resolve the declared test dependencies. To reproduce a plugin-loading failure locally, run the module tests without the sibling build outputs. See [TestWithPlugin.java](platform/support/support/src/test/java/test/de/iip_ecosphere/platform/support/TestWithPlugin.java).
 
 ## Coding Style & Naming Conventions
 
