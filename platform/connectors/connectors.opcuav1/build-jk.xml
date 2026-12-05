@@ -7,8 +7,6 @@
 	
     <!-- deploy to SSE Mvn repo -->
 	<target name="maven"> 
-	    <maven pomFile="pom.xml" goal="deploy">
-            <arg value="-Djacoco.skip=true"/>
-	    </maven>
+	    <maven pomFile="pom.xml" goal="deploy"/>
 	</target>
 </project>
