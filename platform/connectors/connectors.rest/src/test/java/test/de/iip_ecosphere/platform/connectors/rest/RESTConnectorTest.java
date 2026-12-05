@@ -6,7 +6,6 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.AfterClass;
 import org.junit.Assert;
-import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -21,7 +20,6 @@ import de.iip_ecosphere.platform.connectors.rest.RESTItem;
 import de.iip_ecosphere.platform.connectors.types.ProtocolAdapter;
 import de.iip_ecosphere.platform.connectors.types.TranslatingProtocolAdapter;
 import de.iip_ecosphere.platform.support.Endpoint;
-import de.iip_ecosphere.platform.support.OsUtils;
 import de.iip_ecosphere.platform.support.Schema;
 import de.iip_ecosphere.platform.support.ServerAddress;
 import de.iip_ecosphere.platform.support.TimeUtils;
@@ -42,7 +40,7 @@ public class RESTConnectorTest extends TestWithPlugin {
     private static String expectedStringValue = "Hello World!";
     private static Schema schema = Schema.HTTP;
     private static String host = ServerAddress.LOCALHOST;
-    private static int port = 8080; // TODO ephemeral
+    private static int port;
     
     static {
         addPluginLocation("support", "support.json-jackson");
@@ -59,10 +57,9 @@ public class RESTConnectorTest extends TestWithPlugin {
      */
     @BeforeClass
     public static void init() {
-        Assume.assumeTrue(OsUtils.isWindows());
         testServer = new TestServer();
-        testServer.start();
-        LOGGER.info("RESTConnectorTest -> REST server started");
+        port = testServer.start();
+        LOGGER.info("RESTConnectorTest -> REST server started on port {}", port);
     }
 
     /**
@@ -84,7 +81,6 @@ public class RESTConnectorTest extends TestWithPlugin {
      */
     @Test
     public void testWithPolling() throws IOException, InterruptedException {
-        Assume.assumeTrue(OsUtils.isWindows());
         LOGGER.info("RESTConnectorTest -> testWithPolling()");
 
         testRequestTypeSingle(null);

@@ -2,6 +2,7 @@ package test.de.iip_ecosphere.platform.connectors.rest;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.web.context.WebServerApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.ComponentScan;
 
@@ -28,10 +29,13 @@ public class TestServer {
     }
 
     /**
-     * Starts the TestServer.
+     * Starts the test server on an ephemeral port.
+     *
+     * @return the port assigned to the server
      */
-    public void start() {
-        context = SpringApplication.run(TestServer.class);
+    public int start() {
+        context = SpringApplication.run(TestServer.class, "--server.port=0");
+        return ((WebServerApplicationContext) context).getWebServer().getPort();
     }
 
     /**
