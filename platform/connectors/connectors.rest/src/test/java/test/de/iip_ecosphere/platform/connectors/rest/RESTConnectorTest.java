@@ -124,15 +124,11 @@ public class RESTConnectorTest extends TestWithPlugin {
 
             Assert.assertNotNull(rest);
             Assert.assertEquals(expectedStringValue, rest.getStringValue().getValue());
-            Assert.assertEquals(1, rest.getShortValue().getValue());
-            Assert.assertEquals(100, rest.getIntegerValue().getValue());
-            Assert.assertEquals(10000, rest.getLongValue().getValue());
-
-            float diffFloat = ((float) Math.PI) - ((Number) rest.getFloatValue().getValue()).floatValue();
-            Assert.assertTrue(diffFloat < 0.001);
-
-            double diffDouble = ((double) Math.PI) - ((double) rest.getDoubleValue().getValue());
-            Assert.assertTrue(diffDouble < 0.001);
+            Assert.assertEquals(1, toShort(rest.getShortValue().getValue()));
+            Assert.assertEquals(100, toInt(rest.getIntegerValue().getValue()));
+            Assert.assertEquals(10000, toLong(rest.getLongValue().getValue()));
+            Assert.assertEquals((float) Math.PI, toFloat(rest.getFloatValue().getValue()), 0.001);
+            Assert.assertEquals(Math.PI, toDouble(rest.getDoubleValue().getValue()), 0.001);
 
             MachineInputSingle input = new MachineInputSingle();
             expectedStringValue = "New String Value";
@@ -158,6 +154,91 @@ public class RESTConnectorTest extends TestWithPlugin {
 
             e.printStackTrace();
         }
+    }
+    
+    /**
+     * Turns {@code value} to a short. Considers string.
+     * 
+     * @param value the value
+     * @return the short value
+     * @throws NullPointerException if {@code value} is null
+     */
+    private static short toShort(Object value) {
+        short result;
+        if (value instanceof Number) {
+            result = ((Number) value).shortValue();
+        } else { // risk NPE here for now
+            result = Short.parseShort(value.toString());
+        }
+        return result;
+    }
+
+    /**
+     * Turns {@code value} to an int. Considers string.
+     * 
+     * @param value the value
+     * @return the int value
+     * @throws NullPointerException if {@code value} is null
+     */
+    private static int toInt(Object value) {
+        int result;
+        if (value instanceof Number) {
+            result = ((Number) value).intValue();
+        } else { // risk NPE here for now
+            result = Integer.parseInt(value.toString());
+        }
+        return result;
+    }
+
+    /**
+     * Turns {@code value} to an int. Considers string.
+     * 
+     * @param value the value
+     * @return the long value
+     * @throws NullPointerException if {@code value} is null
+     */
+    private static long toLong(Object value) {
+        long result;
+        if (value instanceof Number) {
+            result = ((Number) value).longValue();
+        } else { // risk NPE here for now
+            result = Long.parseLong(value.toString());
+        }
+        return result;
+    }
+
+    /**
+     * Turns {@code value} to a float. Considers string.
+     * 
+     * @param value the value
+     * @return the float value
+     * @throws NullPointerException if {@code value} is null
+     */
+    private static float toFloat(Object value) {
+        float result;
+        if (value instanceof Number) {
+            result = ((Number) value).floatValue();
+        } else { // risk NPE here for now
+            result = Float.parseFloat(value.toString());
+        }
+        return result;
+    }
+
+    /**
+     * Turns {@code value} to a double. Considers string.
+     * 
+     * @param value the value
+     * @return the double value
+     * @throws NullPointerException if {@code value} is null
+     */
+    private static double toDouble(Object value) {
+        double result;
+        if (value instanceof Number) {
+            result = ((Number) value).doubleValue();
+        } else { // risk NPE here for now
+            result = Double.parseDouble(value.toString());
+        }
+        return result;
     }
 
     /**
@@ -189,15 +270,11 @@ public class RESTConnectorTest extends TestWithPlugin {
 
             Assert.assertNotNull(rest);
             Assert.assertEquals("New String Value", rest.getStringValue().getValue());
-            Assert.assertEquals(1, rest.getShortValue().getValue());
-            Assert.assertEquals(100, rest.getIntegerValue().getValue());
-            Assert.assertEquals(10000, rest.getLongValue().getValue());
-
-            float diffFloat = ((float) Math.PI) - ((Number) rest.getFloatValue().getValue()).floatValue();
-            Assert.assertTrue(diffFloat < 0.001);
-
-            double diffDouble = ((double) Math.PI) - ((double) rest.getDoubleValue().getValue());
-            Assert.assertTrue(diffDouble < 0.001);
+            Assert.assertEquals(1, toShort(rest.getShortValue().getValue()));
+            Assert.assertEquals(100, toInt(rest.getIntegerValue().getValue()));
+            Assert.assertEquals(10000, toLong(rest.getLongValue().getValue()));
+            Assert.assertEquals((float) Math.PI, toFloat(rest.getFloatValue().getValue()), 0.001);
+            Assert.assertEquals(Math.PI, toDouble(rest.getDoubleValue().getValue()), 0.001);
 
             MachineInputSingle input = new MachineInputSingle();
             input.setStringValue("Hello World!");
@@ -286,15 +363,11 @@ public class RESTConnectorTest extends TestWithPlugin {
 
             Assert.assertNotNull(rest);
             Assert.assertEquals("Hello World!", rest.getStringValue().getValue());
-            Assert.assertEquals(1, rest.getShortValue().getValue());
-            Assert.assertEquals(100, rest.getIntegerValue().getValue());
-            Assert.assertEquals(10000, rest.getLongValue().getValue());
-
-            float diffFloat = ((float) Math.PI) - ((Number) rest.getFloatValue().getValue()).floatValue();
-            Assert.assertTrue(diffFloat < 0.001);
-
-            double diffDouble = ((double) Math.PI) - ((double) rest.getDoubleValue().getValue());
-            Assert.assertTrue(diffDouble < 0.001);
+            Assert.assertEquals(1, toShort(rest.getShortValue().getValue()));
+            Assert.assertEquals(100, toInt(rest.getIntegerValue().getValue()));
+            Assert.assertEquals(10000, toLong(rest.getLongValue().getValue()));
+            Assert.assertEquals((float) Math.PI, toFloat(rest.getFloatValue().getValue()), 0.001);
+            Assert.assertEquals(Math.PI, toDouble(rest.getDoubleValue().getValue()), 0.001);
 
             System.out.println("");
             LOGGER.info("testRequestTypeSet() -> success" + "\n");
@@ -335,15 +408,11 @@ public class RESTConnectorTest extends TestWithPlugin {
 
             Assert.assertNotNull(rest);
             Assert.assertEquals("Hello World!", rest.getStringValue().getValue());
-            Assert.assertEquals(1, rest.getShortValue().getValue());
-            Assert.assertEquals(100, rest.getIntegerValue().getValue());
-            Assert.assertEquals(10000, rest.getLongValue().getValue());
-
-            float diffFloat = ((float) Math.PI) - ((Number) rest.getFloatValue().getValue()).floatValue();
-            Assert.assertTrue(diffFloat < 0.001);
-
-            double diffDouble = ((double) Math.PI) - ((double) rest.getDoubleValue().getValue());
-            Assert.assertTrue(diffDouble < 0.001);
+            Assert.assertEquals(1, toShort(rest.getShortValue().getValue()));
+            Assert.assertEquals(100, toInt(rest.getIntegerValue().getValue()));
+            Assert.assertEquals(10000, toLong(rest.getLongValue().getValue()));
+            Assert.assertEquals((float) Math.PI, toFloat(rest.getFloatValue().getValue()), 0.001);
+            Assert.assertEquals(Math.PI, toDouble(rest.getDoubleValue().getValue()), 0.001);
 
             System.out.println("");
             LOGGER.info("testRequestTypeSetWP() -> success" + "\n");
