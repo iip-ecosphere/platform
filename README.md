@@ -35,7 +35,9 @@ Thanks for asking for Copilot Business via github.com. However, the requests do 
 
 ![Architecture Overview](platform/ArchitectureOverview.png)
 
-For detailed links to the individual components, please refer to the [platform](platform/README.md) overview. The platform repository also contains a growing set of [examples and demonstration use cases](platform/examples/README.md).
+* [Platform projects](platform/README.md)
+* [Examples and demonstration use cases](platform/examples/README.md)
+* [Interoperability compliance](compliance/README.md)
 
 For more details on how to develop application-specific services for the IIP-Ecosphere platform, please watch our series of video tutorials on [YouTube](https://www.youtube.com/playlist?list=PL5VSYtiD_PfdxUDXGlX53UsHdQlXcHYK7) or [IIP-Ecosphere](https://www.iip-ecosphere.de/angebote/plattform/).
 
@@ -124,6 +126,8 @@ IEEE 28th International Conference on Emerging Technologies and Factory Automati
 ## Building the Platform
 
 The platform consists of some core and many alternative components which can be built locally via the provided Maven multi-module POM. However, to save time, we recommend relying on the pre-built snapshot and release binaries in [Maven Central](https://search.maven.org/search?q=iip-ecosphere) from our Continuous Integration server. To speed up this process when changes to the individual modules occur, the build sequence is incremental and not based on the Maven multi-module build. So we recommend that you install Java, Maven and an IDE (supported/working versions see [documentation overview](platform/documentation/README.md)) and let Maven resolve the actual binaries for you. For more detailed information on the build dependencies, please refer to the platform handbook.
+
+For the build sequence and release maintenance requirements, see the [release guideline](platform/documentation/RELEASE.md).
 
 We've heard about strange problems on Mac OS. So far, we do not have enough information to resolve the potential problems.
 

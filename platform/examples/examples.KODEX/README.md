@@ -5,12 +5,14 @@ This example aims at running the anonymizer/pseudonymizer KODEX as part of an ok
   * An implementation of the Java services used in the application in `src/main/java`
   * `pom.xml` for the application itself. 
   
+See the [KODEX application project](examples.KODEX/README.md) for the application module.
+
 An explaining overview slide is available [here](docs/Examples_KODEX.pdf).
   
 As stated above, directly after obtaining this project, the application will not run and even show compile errors. This is due to the fact that generated parts and even the configuration meta model are missing. We will add them through the following steps (as explained in more details in the Platform Handbook). As usual with Maven projects, you may add the argument `-U` to update snapshots if parts are already in place (see also `build.sh`):
 
   * Ensure that the Maven platformDependencies are installed and up to date (see [install](https://github.com/iip-ecosphere/platform/tree/main/platform/tools/Install))
-  * Ensure that the In-Memory H2 database running (see [examples.KODEX.db](https://github.com/iip-ecosphere/platform/tree/main/platform/examples/examples.KODEX/examples.KODEX.db))
+  * Ensure that the In-Memory H2 database running (see [examples.KODEX.db](examples.KODEX.db/README.md))
   * Execute `mvn -U install` This will perform the broker-instantiation, the interface generation, the code compilation and packaging as well as the final application packaging. Build steps are only executed if the configuration model changes or generate code is not already existing. If a `resources.ipr` folder is present, it will take precendence over the `resources` folder. 
   * To update/upgrade the model, call `mvn -U generate-sources -Dunpack.force=true`.
 

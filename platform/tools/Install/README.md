@@ -335,3 +335,7 @@ Besides the Maven build specifications for the platform dependencies, the test b
 If you need to update the configuration model before instantiating the platform, use `mvn install -Dunpack.force=true`. You may also adjust the name of the model (user property `-Diip.model=`), the directory the model is located in (user property `-Diip.modelDir=`) or the output directory (user property `-Diip.outputDir=`).
 
 This package also contains programs to optimize specific deployments, e.g., to reduce the overlap between JAR folders.
+
+## Container projects
+
+* [Container documentation and projects](container/README.md)

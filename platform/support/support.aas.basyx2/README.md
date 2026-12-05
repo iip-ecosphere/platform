@@ -16,3 +16,9 @@ Asset server instances now rely on the platform's rest plugin, e.g., `support.re
 **Missing**
 - Various AAS concepts (incremental addition as needed by the platform)
 - Events
+
+## Subprojects
+
+* [BaSyx 2 common classes](support.aas.basyx2.common/README.md)
+* [BaSyx 2 server](support.aas.basyx2.server/README.md)
+* [BaSyx 2 plugin tests](support.aas.basyx2.plugintests/README.md)

@@ -1,6 +1,7 @@
 # oktoflow platform release guideline
 
 ## For performing a release...
+* Keep the build sequence below, the [root Maven reactor POM](../../pom.xml), and the [Maven Central deployment script](../tools/MvnCentral/deployCentral.sh) synchronized. Review them together when projects, dependencies, or published artifacts change, and account for intentional build and publication exclusions.
 * On CI, in `global-build.properties` temporarily set `javadoc.force=true`
 * Release/deploy EASy-Producer and change the snapshot versions in the platform to that version
 * Deploy software that is not in Maven Central, e.g., alert manager and its logger, jlxd in EASy-Producer.

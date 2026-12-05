@@ -4,8 +4,11 @@
 
 The oktoflow platform lives under `platform/`. Java components are grouped by responsibility in directories such as `connectors/`, `transport/`, `services/`, `support/`, and `configuration/`. Within Maven modules, use `src/main/java` and `src/main/resources` for production code and resources, and `src/test/java` and `src/test/resources` for tests and fixtures. Shared test infrastructure lives in `platform/tests/`. The Angular management UI keeps code in `platform/managementUI/src/app/` and assets in `src/assets/` within that module. See `platform/examples/` for sample applications and `platform/documentation/` for developer documentation.
 
+When adding, removing, moving, or renaming a project, update the project lists in the parent and grandparent `README.md` files as applicable. List each project in its containing directory’s README and link directly to the project’s own `README.md`. The higher-level README should link to the relevant project or group README.
+
 ## Build, Test, and Development Commands
 
+- Keep the [documented build sequence](platform/documentation/RELEASE.md), the [root Maven reactor POM](pom.xml), and the [Maven Central deployment script](platform/tools/MvnCentral/deployCentral.sh) current and synchronized. Review all three in the same change whenever module membership, dependency order, or published artifacts change. Update each affected file and account for intentional build and publication exclusions.
 - Run Maven 3.9.16 with JDK 21. Maven 3.9.7 also works and is the version pinned in the development container. Confirm the Maven and JDK versions with `mvn -version`. See the [build notes](README.md) and [development container configuration](platform/tools/Install/container/DevContainer/Dockerfile).
 - The [platform parent POM](platform/platformDependencies/pom.xml) sets `maven.compiler.source` and `maven.compiler.target` to `17`. Keep Java source and bytecode at the Java 17 level for modules that inherit these settings.
 - Run `mvn -f platform/support/support/pom.xml test` from the repository root to test that module. Substitute the POM for the component you changed.

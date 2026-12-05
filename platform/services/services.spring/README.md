@@ -173,3 +173,8 @@ Testing depends on [the spring test service artifact](../tests/test.simpleStream
 * Testing of implementation processes, e.g., with Python.
 * Advanced service operations: update, migrate, switch, clone
 * Service monitoring (including implementation processes)
+
+## Subprojects
+
+* [Spring service plugin tests](services.spring.plugintests/README.md)
+* [Spring test stream application](test.simpleStream.spring/README.md)

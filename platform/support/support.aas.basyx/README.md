@@ -20,3 +20,8 @@ This component is considered to be the core component of AAS BaSyx plugins with 
 May be, future versions need to switch to lazy loading of deployed AAS instances (supported now by submodel elements collection, but no submodel or AAS).
 
 Please note that in more recent versions of BaSyx, the protocol schema of the AAS registry and the AAS server are assumed to be the same, e.g., http/http or https/https.
+
+## Subprojects
+
+* [BaSyx server](support.aas.basyx.server/README.md)
+* [BaSyx plugin tests](support.aas.basyx.plugintests/README.md)

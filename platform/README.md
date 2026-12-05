@@ -4,10 +4,13 @@
 
 The following layers and components are available in the oktoflow platform:
 * Managed [Platform dependencies](platformDependencies/README.md) (parent POM)
+* [Platform dependencies BOM](platformDependenciesBOM/README.md)
+* [Spring platform dependencies](platformDependenciesSpring/README.md)
+* [Platform assembly](platform/README.md)
 * [Support Layer](support/README.md) (with links to contained parts)
-    * [Asset Administration Shell (AAS) abstraction](support/support.aas.basyx/README.md) with Visitor, communication protocol support and useful recipes for deployment and I/O. Further, extensible identity management and semantic id resolution.
-    * [Default Basyx AAS client abstraction](support/support.aas.basxy/README.md) implementation for [Eclipse Basyx](https://www.eclipse.org/basyx/)
-    * [Default Basyx AAS server abstraction](support/support.aas.basxy.server/README.md) implementation for [Eclipse Basyx](https://www.eclipse.org/basyx/)
+    * [Asset Administration Shell (AAS) abstraction](support/support.aas/README.md) with Visitor, communication protocol support and useful recipes for deployment and I/O. Further, extensible identity management and semantic id resolution.
+    * [Default Basyx AAS client abstraction](support/support.aas.basyx/README.md) implementation for [Eclipse Basyx](https://www.eclipse.org/basyx/)
+    * [Default Basyx AAS server abstraction](support/support.aas.basyx/support.aas.basyx.server/README.md) implementation for [Eclipse Basyx](https://www.eclipse.org/basyx/)
     * [AAS support](support/support.iip-aas/README.md) functionality for the oktoflow platform, including extensible mechanisms for uniform device ids.
 * Transport Layer
     * [Transport component](transport/README.md) (with links to contained parts)
@@ -23,7 +26,7 @@ The following layers and components are available in the oktoflow platform:
        * MODUBUS/TCP connector
        * INFLUX connector
        * Serial connector
- * [Services](platform/services/README.md) 
+ * [Services](services/README.md)
     * Basic platform [service management](services/services/README.md) 
     * Default [service management](services/services.spring/README.md) for Spring Cloud Streams
     * Multi-language [service execution environment](services/services.environment/README.md) for Java and Python (connected through protocols of the Support Layer)
@@ -41,6 +44,9 @@ The following layers and components are available in the oktoflow platform:
     * IVML platform [default library](configuration/configuration.defaultLib/README.md)
  * [Management UI](managementUI/README.md)
  * [Tools](tools/README.md) including implementation templates, Python Maven plugins and extended Maven dependency plugin for model updates.
+ * [Examples](examples/README.md)
+ * [Test projects](tests/README.md)
+ * [Documentation](documentation/README.md)
 
 Released components are made available via [Maven Central](https://search.maven.org/search?q=iip-ecosphere) and example installations in terms of Docker Containers via [Docker Hub](https://hub.docker.com/r/iipecosphere/platform).
 

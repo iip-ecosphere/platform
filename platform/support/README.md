@@ -1,18 +1,20 @@
 # oktoflow platform: Support Layer
 
 Basic functionality for the oktoflow platform in terms of:
-  * Basic interfaces, service loading and plugin mechanism in [support,boot](support.boot/README.md)
+  * Basic interfaces, service loading and plugin mechanism in [support.boot](support.boot/README.md)
   * Basic [support functions](support/README.md)
   * [Logging plugin](support.log-slf4j-simple/README.md)
   * [Commons plugin](support.commons-apache/README.md)
   * [Yaml plugin](support.yaml-snakeyaml/README.md)
   * [JSON plugin](support.json-jackson/README.md)
-  * [JSON plugin](support.rest-spark/README.md)
+  * [REST plugin](support.rest-spark/README.md)
   * [Websocket plugin](support.websocket-websocket/README.md)
   * [ProcessInfo plugin](support.processInfo-oshi/README.md)
-  * [SSH plugin](support.ssh-sshd/README.md)0
+  * [SSH plugin](support.ssh-sshd/README.md)
   * [metrics plugin](support.metrics-micrometer/README.md)
   * [HTTP (client) plugin](support.http-apache/README.md)
+  * [Bytecode plugin](support.bytecode-bytebuddy/README.md)
+  * [Prototype identity plugin](support.identity.prototype/README.md)
   * Asset Administration Shell (AAS) [abstraction](support.aas/README.md) with visitor, communication protocol support and useful recipes for deployment and I/O
   * [AAS client plugin implementation](support.aas.basyx/README.md) for [Eclipse Basyx 1.3.0](https://www.eclipse.org/basyx/)
   * [AAS client plugin](support.aas.basyx1_0/README.md) for [Eclipse Basyx 1.0.1](https://www.eclipse.org/basyx/), retrofitted alternative version as "extension" of [support.aas.basyx](support.aas.basyx/README.md)
@@ -25,4 +27,4 @@ Basic functionality for the oktoflow platform in terms of:
   * [Semantic ID resolution based on the ECLASS webservice](support.semanticId.eclass/README.md) refining the semantic id resolution interface in `support.aas`.
   
 Also basic (proprietary) libraries belong to the support layer:  
-  * [Beckhoff TwinCat ADS integration library](support/libs.ads/README.md).
+  * [Beckhoff TwinCat ADS integration library](libs.ads/README.md).

@@ -4,6 +4,7 @@ Interfaces (SPI) and alternative implementations for managing containers and ser
 
 * Generic [ECS (Edge-Cloud-Server) runtime](ecsRuntime/README.md)
     * [Docker-based container manager](ecsRuntime.docker/README.md)
+    * [LXC-based container manager](ecsRuntime.lxc/README.md)
     * [Kubernetes-based container manager](ecsRuntime.kubernetes/README.md) in development!
 * [Device management](deviceMgt/README.md) based on the BSc of Dennis Pidun.
      * [S3Mock](deviceMgt.s3mock/README.md) S3-Connector for configuration and binary image storage. Can optionally start a server instance.
