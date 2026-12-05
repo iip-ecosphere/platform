@@ -6,6 +6,7 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map.Entry;
 import java.util.function.Supplier;
 import java.util.Set;
@@ -246,6 +247,7 @@ public class RESTConnector<CO, CI> extends AbstractConnector<RESTItem, Object, C
             ResponseEntity<?> responseEntity = null;
             HttpEntity<String> entity = null;
             HttpHeaders headers = new HttpHeaders();
+            headers.setAccept(List.of(MediaType.APPLICATION_JSON));
             headers.setContentType(MediaType.APPLICATION_JSON);
 
             restTemplate = new RestTemplate();
