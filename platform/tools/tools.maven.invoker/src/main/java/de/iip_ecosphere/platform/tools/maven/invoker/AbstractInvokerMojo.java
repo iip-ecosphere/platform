@@ -15,6 +15,7 @@ package de.iip_ecosphere.platform.tools.maven.invoker;
 import java.io.File;
 import java.io.PrintStream;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 
 import org.apache.commons.io.FileUtils;
@@ -255,6 +256,9 @@ public class AbstractInvokerMojo extends AbstractMojo implements Logger { // Abs
 
     @Parameter(property = "invoker.touchIfExecuted", required = false, defaultValue = "") 
     private File touchIfExecuted;
+    
+    @Parameter
+    private Map<String, String> environmentVariables;
 
     @Component
     private Invoker invoker;
@@ -337,6 +341,9 @@ public class AbstractInvokerMojo extends AbstractMojo implements Logger { // Abs
         if (!omitProperties) {
             boolean value = (!enableJavadoc || mavenJavadocSkip);
             request.addShellEnvironment("MAVEN_ARGS", "-Dmaven.javadoc.skip=" + value); // pass on 2 mvn levels
+            for (Map.Entry<String, String> ent : environmentVariables.entrySet()) {
+                sysProperties.put(ent.getKey(), ent.getValue());
+            }
             sysProperties.put("maven.javadoc.skip", String.valueOf(value));
             sysProperties.put("assembly.skipAssembly", String.valueOf(mavenAssemblySkip));
             sysProperties.put("maven.source.skip", String.valueOf(mavenSourceSkip));
