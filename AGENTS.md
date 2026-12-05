@@ -12,6 +12,12 @@ The oktoflow platform lives under `platform/`. Java components are grouped by re
 - Run `mvn install` from a Maven module to build it, run its configured tests, and install its artifacts into the local Maven repository.
 - From `platform/managementUI/`, run `npm install` to install dependencies, `npm start` to serve the UI locally, and `npm run build` to build it. Follow the module README for backend setup.
 
+## CI investigations
+
+- Module `build-jk.xml` files such as the OPC UA connector wrapper import `${user.home}/macros.xml` on the Jenkins agent. The shared `macros.xml` and `global-build.properties` come from [SSEHUB/EASyProducer’s EASyBuildProperties directory](https://github.com/SSEHUB/EASyProducer/tree/master/EASyBuildProperties).
+- The shared `mvnPlain` macro sets `inCI=true` and `jacoco.skip=false` on the Maven JVM. Check the module wrapper for Maven command-line arguments that override the shared settings. See [macros.xml](https://github.com/SSEHUB/EASyProducer/blob/master/EASyBuildProperties/macros.xml).
+- Read-only access to the SSE Jenkins jobs and build logs is approved for CI investigations. Use the job’s `consoleText` log to check the Maven steps and post-build publisher output. See the [SSE Jenkins IIP-Ecosphere view](https://jenkins-2.sse.uni-hildesheim.de/view/IIP-Ecosphere/).
+
 ## Coding Style & Naming Conventions
 
 Use four spaces for Java indentation and a 120-character line limit. Import `platform/platformDependencies/iipCodeFormatter.xml` into Eclipse and use the Checkstyle rules in `iipCodeConventions.xml` from the same directory. Fix Checkstyle errors before committing. Copy the license header from a neighboring Java file and document API contracts with Javadoc. Use `de.oktoflow.platform` for new production packages and follow adjacent package names in existing modules. In the UI, use two-space indentation and single quotes in TypeScript.
