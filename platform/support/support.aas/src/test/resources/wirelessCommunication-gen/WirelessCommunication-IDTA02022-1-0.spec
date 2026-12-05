@@ -1,8 +1,7 @@
 AAS WirelessCommunicationExample
  ASSET ci INSTANCE
  SUBMODEL WirelessCommunication (semanticId: iri:https://admin-shell.io/idta/WirelessCommunication/1/0)
-  PROPERTY WirelessNetworkRole01 = TEST (semanticId: iri:https://admin-shell.io/idta/WirelessCommunication/WirelessNetworkRole/1/0)
-  SMC Authentification01
+  SMC Authentification
   SMC Hardware01 (semanticId: iri:https://admin-shell.io/idta/WirelessCommunication/Hardware/1/0)
    PROPERTY AntennaHeight01 = 0.0 (semanticId: iri:https://admin-shell.io/idta/WirelessCommunication/Hardware/AntennaHeight/1/0)
    PROPERTY AntennaType01 = TEST (semanticId: iri:https://admin-shell.io/idta/WirelessCommunication/Hardware/AntennaType/1/0)
@@ -73,7 +72,7 @@ AAS WirelessCommunicationExample
     PROPERTY ChannelNumbering01 = 14 (semanticId: iri:https://admin-shell.io/idta/WirelessCommunication/RadioFrequency/RadioFrequencyChannel/ChannelNumbering/1/0)
     PROPERTY UsedChannelBandwidth = 0 (semanticId: iri:https://admin-shell.io/idta/WirelessCommunication/RadioFrequency/RadioFrequencyChannel/UsedChannelBandwidth/1/0)
     PROPERTY UsedChannelCentreFrequency = 0.0 (semanticId: iri:https://admin-shell.io/idta/WirelessCommunication/RadioFrequency/RadioFrequencyChannel/UsedChannelCentreFrequency/1/0)
-  SMC ReceptionQuality01
+  SMC ReceptionQuality
   SMC WirelessCommunicationFunction (semanticId: iri:https://admin-shell.io/idta/WirelessCommunication/WirelessCommunicationFunction/1/0)
    PROPERTY CommunicationCycle01 = 0 (semanticId: iri:https://admin-shell.io/idta/WirelessCommunication/WirelessCommunicationFunction/CommunicationCycle/1/0)
    SMC MediumAccess01 (semanticId: iri:https://admin-shell.io/idta/WirelessCommunication/WirelessCommunicationFunction/MediumAccess/1/0)
