@@ -41,7 +41,7 @@ public class IvmlApiTests extends AbstractIvmlTests {
         //PlatformInstantiator.setTraceFilter();
         File gen = new File(TEST_BASE_FOLDER, "api");
         PlatformInstantiatorExecutor.instantiate(
-            genApi(new TestConfigurer("PlatformConfiguration", new File(MODEL_BASE_FOLDER, "api"), gen)));
+            offline(genApi(new TestConfigurer("PlatformConfiguration", new File(MODEL_BASE_FOLDER, "api"), gen))));
         assertAllFiles(gen);
     }
     

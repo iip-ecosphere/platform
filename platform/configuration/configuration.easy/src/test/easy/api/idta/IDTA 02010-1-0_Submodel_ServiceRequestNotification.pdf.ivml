@@ -97,7 +97,7 @@ project IDTA_02010_ServiceRequestNotification {
   };
 
   AasSubmodelElementCollectionType ServiceRequestNotification_2 = {
-    name = "ServiceRequestNotification_2",
+    name = "ServiceRequestNotification_201",
     semanticId = "irdi:0173-1#01-AHX444#001",
     description = "Collection of information with which notifications are recorded and managed in the service and customer service area.",
     versionIdentifier = "IDTA 02010-1-0",
@@ -328,7 +328,7 @@ project IDTA_02010_ServiceRequestNotification {
   };
 
   AasSubmodelElementCollectionType Media = {
-    name = "Media",
+    name = "Media01",
     semanticId = "irdi:0173-1#01-AHX447#001",
     description = "File attached to the Service Request Notification.",
     versionIdentifier = "IDTA 02010-1-0",

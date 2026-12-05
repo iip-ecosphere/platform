@@ -410,6 +410,7 @@ template AasImplTest(Configuration config, JavaCodeArtifact target, AasSubmodelT
 			    meth = cls.addMethod("void", "test", "Tests the ${aasType} ${typeName}.");
 				meth.addParameter('${importPrefix}.${clsName}', "instance", "the instance to test");
 			    meth.addException("java.util.concurrent.ExecutionException", "if property accesses/conversions fail");
+                meth.if("instance == null").return();
             }
 			meth.setStatic().setPrivate();
 			meth.addParameter("int", "depth", "recursion depth starting at 1");

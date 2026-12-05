@@ -647,6 +647,16 @@ public abstract class AbstractIvmlTests extends TestWithPlugin {
     }
 
     /**
+     * Helper method to disable mvn updates.
+     * 
+     * @param cfg the configurer instance
+     * @return {@code cfg}
+     */
+    public static InstantiationConfigurer offline(InstantiationConfigurer cfg) {
+        return cfg.setProperty(PlatformInstantiator.KEY_PROPERTY_UPDATE_SNAPSHOTS, "false");
+    }
+
+    /**
      * Helper method to force creating all declared services, not focusing on specified services only.
      * 
      * @param cfg the configurer instance

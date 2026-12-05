@@ -218,6 +218,7 @@ public class PlatformInstantiatorExecutor implements PlatformInstantiation {
         takeOverJvmArg("maven.resolver.validation", pArgs);
         takeOverJvmArg("mdep.incrementalIndex", pArgs);
         takeOverJvmArg(PlatformInstantiator.KEY_PROPERTY_HOME_DIR, pArgs);
+        takeOverJvmArg(PlatformInstantiator.KEY_PROPERTY_UPDATE_SNAPSHOTS, pArgs);
         
         try {
             getLogger().info("Calling platform instantiator as process with {}, tracing {}{}", 

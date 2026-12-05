@@ -355,7 +355,7 @@ project IDTA_02021_PowerDriveTrainSizing {
         type = refBy(StringType),
         minimumInstances = 0,
         maximumInstances = 1,
-        examples = {"1 kg m²"},
+        examples = {"1 kg m2"},
         description = "Attempt of the object to be moved to maintain its state of motion."
       },
       AasField {
@@ -426,7 +426,7 @@ project IDTA_02021_PowerDriveTrainSizing {
         type = refBy(StringType),
         minimumInstances = 1,
         maximumInstances = 1,
-        examples = {"1 rad/s²"},
+        examples = {"1 rad/s2"},
         description = "temporal rate of change in the angular velocity in the angular position system. Positive values describe a change in angular velocity with increasing angular position."
       },
       AasField {
@@ -435,7 +435,7 @@ project IDTA_02021_PowerDriveTrainSizing {
         type = refBy(StringType),
         minimumInstances = 0,
         maximumInstances = 1,
-        examples = {"1 rad/?³"},
+        examples = {"1 rad/s3"},
         description = "instantaneous time rate of change of angular acceleration of a object."
       },
       AasField {
@@ -596,7 +596,7 @@ project IDTA_02021_PowerDriveTrainSizing {
         type = refBy(StringType),
         minimumInstances = 1,
         maximumInstances = 1,
-        examples = {"1 m/s²"},
+        examples = {"1 m/s2"},
         description = "temporal rate of change of velocity in the position coordinate system. Positive values describe a change in velocity with increasing velocity values."
       },
       AasField {
@@ -605,7 +605,7 @@ project IDTA_02021_PowerDriveTrainSizing {
         type = refBy(StringType),
         minimumInstances = 0,
         maximumInstances = 1,
-        examples = {"1 m/?³"},
+        examples = {"1 m/s3"},
         description = "largest temporal rate of change of the acceleration."
       },
       AasField {

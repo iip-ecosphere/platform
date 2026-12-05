@@ -655,7 +655,7 @@ project IDTA_02026_Models3D {
         type = refBy(StringType),
         minimumInstances = 1,
         maximumInstances = 1,
-        examples = {"OpenAPI Specification – Version 3.0.1"},
+        examples = {"OpenAPI Specification - Version 3.0.1"},
         description = "Description of the version of the API."
       },
       AasField {
@@ -779,7 +779,7 @@ project IDTA_02026_Models3D {
         type = refBy(StringType),
         minimumInstances = 1,
         maximumInstances = 1,
-        examples = {"OpenAPI Specification – Version 3.0.1"},
+        examples = {"OpenAPI Specification - Version 3.0.1"},
         description = "Description of the version of the API."
       },
       AasField {
@@ -921,7 +921,7 @@ project IDTA_02026_Models3D {
         type = refBy(StringType),
         minimumInstances = 1,
         maximumInstances = 1,
-        examples = {"OpenAPI Specification – Version 3.0.1"},
+        examples = {"OpenAPI Specification - Version 3.0.1"},
         description = "Description of the version of the API."
       },
       AasField {
@@ -1514,7 +1514,7 @@ project IDTA_02026_Models3D {
         type = refBy(StringType),
         minimumInstances = 1,
         maximumInstances = 1,
-        examples = {"OpenAPI Specification – Version 3.0.1"},
+        examples = {"OpenAPI Specification - Version 3.0.1"},
         description = "Description of the version of the API."
       },
       AasField {

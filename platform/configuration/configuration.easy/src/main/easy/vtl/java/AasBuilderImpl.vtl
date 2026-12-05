@@ -412,9 +412,12 @@ template AasBuilderImpl(Configuration config, JavaCodeArtifact target, AasSubmod
             String counterEx = "";
             JavaCodeMethod m = cls.addMethod(qualifyAasCls("${clsName}Builder"), "create${fldName}Builder", "Creates a builder for ${field.name}.");
             if (isFieldCounting(field)) {
-                counterEx = "++${getFieldNameCounterIdentifier(field)}";
-                idEx = "getCountingIdShort(${idEx}, ${counterEx})";
-                counterEx = ", " + counterEx;            
+                String counterIdentifier = getFieldNameCounterIdentifier(field);
+                if (cls.containsAttribute(counterIdentifier)) {
+                    counterEx = "++${counterIdentifier}";
+                    idEx = "getCountingIdShort(${idEx}, ${counterEx})";
+                    counterEx = ", " + counterEx;
+                }
             }
             String semIdParamEx = "";
             Boolean hasTypeMultiSemId = hasMultiSemId(type); 
@@ -447,7 +450,7 @@ template AasBuilderImpl(Configuration config, JavaCodeArtifact target, AasSubmod
 
     def produceMethodsForFields(AasFields fields, String class, JavaCodeClass cls) {
         setOf(String) inGrouping = {};
-        for (AasField field: fields->select(AasField f | f.groupWith <> null)) {
+        for (AasField field: fields->select(AasField f | getStringValueSafe(f.groupWith, "") <> "")) {
             inGrouping.add(field.name);
         }
         JavaCodeMethod tmp = new JavaCodeMethod();

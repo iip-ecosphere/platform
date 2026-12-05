@@ -326,7 +326,7 @@ project IDTA_02022_WirelessCommunication {
   };
 
   AasSubmodelElementCollectionType OutputPower = {
-    name = "OutputPower",
+    name = "OutputPower01",
     semanticId = "iri:https://admin-shell.io/idta/WirelessCommunication/ReceptionQuality/OutputPower/1/0",
     description = "A set of parameters that describe the Output power during the lifecycle phase. The transmit power is determined by the RF schematic of the wireless module. Depending on the wireless technology, standard or implementation it is fixed, adjustable in steps or free configurable. (VID/VDE 2185 Part4) The availability of this parameter depends on the implementations. It may be that not all parameters described in this section are provided/used by the manufacturer.",
     versionIdentifier = "IDTA 02022-1-0",
@@ -380,7 +380,7 @@ project IDTA_02022_WirelessCommunication {
   };
 
   AasSubmodelElementCollectionType Hardware = {
-    name = "Hardware",
+    name = "Hardware01",
     semanticId = "iri:https://admin-shell.io/idta/WirelessCommunication/Hardware/1/0",
     description = "A set of parameters that describe hardware aspects of the asset, such as antenna type, connectors and interfaces, during different life cycle phases.",
     versionIdentifier = "IDTA 02022-1-0",
@@ -449,7 +449,7 @@ project IDTA_02022_WirelessCommunication {
   };
 
   AasSubmodelElementCollectionType License = {
-    name = "License",
+    name = "License01",
     semanticId = "iri:https://admin-shell.io/idta/WirelessCommunication/License/1/0",
     description = "It contains parameters related to licensing, which are utilized by the regulatory authority when applying for a licence. Certain parameters found within this SMC may also appear in other SMCs, resulting in duplication.",
     versionIdentifier = "IDTA 02022-1-0",

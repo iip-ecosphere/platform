@@ -114,7 +114,7 @@ public class PlatformInstantiator {
                 int startPos = pos;
                 String lastKey = "";
                 for (int p = pos; p < args.length && !ARG_PROPS_END.equals(args[p]); p++) {
-                    if (p - startPos % 2 == 0) {
+                    if ((p - startPos) % 2 == 0) {
                         lastKey = args[p];
                         properties.put(lastKey, null);
                     } else {
@@ -248,6 +248,11 @@ public class PlatformInstantiator {
                     args.add(key);
                     args.add(properties.get(key));
                 }
+                args.add(ARG_PROPS_END);
+            } else if (properties.containsKey(PlatformInstantiator.KEY_PROPERTY_UPDATE_SNAPSHOTS)) {
+                args.add(ARG_PROPS_START);
+                args.add(PlatformInstantiator.KEY_PROPERTY_UPDATE_SNAPSHOTS);
+                args.add(properties.get(PlatformInstantiator.KEY_PROPERTY_UPDATE_SNAPSHOTS));
                 args.add(ARG_PROPS_END);
             }
 
