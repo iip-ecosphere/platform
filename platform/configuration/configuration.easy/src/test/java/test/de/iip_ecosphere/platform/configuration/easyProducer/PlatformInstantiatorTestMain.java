@@ -40,6 +40,7 @@ public class PlatformInstantiatorTestMain {
             PlatformInstantiator.instantiate(tc);
         } catch (ExecutionException e) {
             System.err.println("Instantiation failed: " + e.getMessage());
+            System.exit(1);
         }
     }
 
