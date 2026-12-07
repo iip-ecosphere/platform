@@ -100,7 +100,7 @@ A typical setup (an all-in-one-project implementation), happens in conjunction w
   ```
 
 The goals support the following configuration settings: 
-  - `model` (`-Dconfiguration.model=...`) the name of the IVML configuration model. This value must be given.
+  - `model` (`-Dconfiguration.model=...`) the name of the IVML configuration model. This value must be given. Applies late project property interpolation for `@{property}`
   - `modelDirectory` the directory where the configuration model is located with (currently, usually and by default `src/test/easy`, `-Dconfiguration.modelDirectory=...`). If not absolute, the project base directory will be prepended.
   - `metaModelDirectory` the directory where the configuration meta-model is located with (currently, usually and by default `src/main/easy`, `-Dconfiguration.metaModelDirectory=...`). If not absolute, the project base directory will be prepended.
   - `outputDirectory` the directory where to write the generated parts to (usually, `gen` or a sub-directory of it, default `gen`, `-Dconfiguration.outputDirectory=...`). If not absolute, the project base directory will be prepended.

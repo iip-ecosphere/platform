@@ -31,6 +31,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
@@ -457,8 +458,34 @@ public class TestAppMojo extends AbstractLoggingMojo {
             if (isValidFile(deploymentPlan)) {
                 testTimePlatform += TimeUnit.MINUTES.toMillis(3); // start and shutdown
             }
+
+            Map<String, String> tmp = new HashMap<>();
+            env.forEach((key, value) ->
+                tmp.put(key, interpolateLateProperties(value)));        
+            env = tmp;
+
             executeImpl();
         }
+    }
+
+    /**
+     * A late property interpolation from the project properties.
+     * 
+     * @param value the value to interpolate
+     * @return the eventually interpolated value
+     */
+    private String interpolateLateProperties(String value) {
+        if (value == null) {
+            return null;
+        }
+
+        Pattern pattern = Pattern.compile("@\\{([^}]+)\\}");
+        Matcher matcher = pattern.matcher(value);
+        return matcher.replaceAll(match -> {
+            String replacement = project.getProperties()
+                .getProperty(match.group(1), match.group(0));
+            return Matcher.quoteReplacement(replacement);
+        });
     }
 
     /**
