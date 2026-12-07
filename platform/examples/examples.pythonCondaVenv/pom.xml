@@ -235,6 +235,9 @@
                             <goal>testApp</goal>
                         </goals>
                         <configuration>
+                           <env>
+                               <JAVA_TOOL_OPTIONS>@{jacocoArgLine}</JAVA_TOOL_OPTIONS>
+                           </env>
                             <logRegExprs>
                                 <logRegExpr>.*RECEIVED.*</logRegExpr>
                             </logRegExprs>
