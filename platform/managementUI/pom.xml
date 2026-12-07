@@ -181,9 +181,9 @@
                            <appArg>--browsers=ChromeHeadless</appArg>
                            <appArg>--code-coverage</appArg>
                        </appArgs>
-                       <env>
+                       <!--<env>
                            <JAVA_TOOL_OPTIONS>@{jacocoArgLine}</JAVA_TOOL_OPTIONS>
-                       </env>
+                       </env>-->
                        <testTime>900000</testTime>
                        <platformDir>${platformDir}</platformDir>
                        <artifacts>
