@@ -24,7 +24,9 @@ When adding, removing, moving, or renaming a project, update the project lists i
 
 ## Coding Style & Naming Conventions
 
-Use four spaces for Java indentation and a 120-character line limit. Import `platform/platformDependencies/iipCodeFormatter.xml` into Eclipse and use the Checkstyle rules in `iipCodeConventions.xml` from the same directory. Fix Checkstyle errors before committing. Copy the license header from a neighboring Java file and document API contracts with Javadoc. Use `de.oktoflow.platform` for new production packages and follow adjacent package names in existing modules. In the UI, use two-space indentation and single quotes in TypeScript.
+Follow the architectural decisions and constraints in Section 4 of the [Platform Handbook](platform/documentation/PlatformHandbook.pdf). Use four spaces for Java indentation and a 120-character line limit. Import `platform/platformDependencies/iipCodeFormatter.xml` into Eclipse and apply the [Checkstyle rules](platform/platformDependencies/iipCodeConventions.xml). Fix Checkstyle errors before committing. Copy the license header from a neighboring Java file. Write Javadoc for classes, interfaces, constructors, and methods at every visibility, including private declarations. When Codex modifies a Java class, add `@author ChatGPT codex` to its class Javadoc and keep existing author tags. Use `de.oktoflow.platform` for new production packages and follow adjacent package names in existing modules. In the UI, use two-space indentation and single quotes in TypeScript.
+
+Follow Handbook rule C20 when adding test code. Avoid new split packages across source sets and modules. Use the `test` package prefix for test classes. If tests need a public hook in production code, end the method’s introductory Javadoc description with `[testing]`.
 
 ## Testing Guidelines
 
