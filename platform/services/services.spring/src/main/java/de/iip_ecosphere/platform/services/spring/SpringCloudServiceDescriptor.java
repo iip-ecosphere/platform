@@ -412,7 +412,11 @@ public class SpringCloudServiceDescriptor extends AbstractServiceDescriptor<Spri
             memLimit);
         Utils.addPropertyIfPositiveToMeBi(deployProps, AppDeployer.DISK_PROPERTY_KEY, service.getDisk(), null);
         Utils.addPropertyIfPositiveToInt(deployProps, AppDeployer.CPU_PROPERTY_KEY, service.getCpus(), "1");
-
+        String javaOpts = System.getenv("JAVA_TOOL_OPTIONS"); // for test instrumentation
+        if (javaOpts != null && !javaOpts.isBlank()) {
+            deployProps.put("spring.cloud.deployer.local.javaOpts", javaOpts);
+        }
+        
         ManagedServerAddress springAddr = registerNetworkPorts();
         appProps.put("server.port", String.valueOf(springAddr.getPort())); // shall work, not another cmd arg
         serviceProtocol = config.getServiceProtocol();
