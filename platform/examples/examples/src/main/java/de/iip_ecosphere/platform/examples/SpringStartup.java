@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -51,6 +52,7 @@ import de.iip_ecosphere.platform.support.plugins.PluginManager;
  * causing actions.
  * 
  * @author Holger Eichelberger, SSE
+ * @author ChatGPT codex
  */
 public class SpringStartup {
     
@@ -62,6 +64,23 @@ public class SpringStartup {
     public static final String ARG_STOP = "iip.test.stop";
     
     private static boolean enableUpdates = true;
+
+    /**
+     * Checks a running child process from the test thread. [testing]
+     *
+     * @author ChatGPT codex
+     */
+    @FunctionalInterface
+    public interface ProcessCheck {
+
+        /**
+         * Checks the child process. [testing]
+         *
+         * @param process the child process
+         * @throws InterruptedException if waiting for output is interrupted
+         */
+        void run(Process process) throws InterruptedException;
+    }
 
     /**
      * Main program to start the application. Takes into account additional args via system
@@ -163,6 +182,46 @@ public class SpringStartup {
      * @param args the command line arguments
      */
     public static void start(File artifact, boolean doExit, Consumer<ProcessBuilder> procCfg, String... args) {
+        try {
+            start(artifact, doExit, procCfg, null, args);
+        } catch (ExecutionException | InterruptedException | IOException e) {
+            System.err.println("Running the app: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Runs the application while a test checks the child process. [testing]
+     *
+     * @param artifact the application artifact
+     * @param procCfg the process builder configuration
+     * @param check the checks to run while the child is alive
+     * @param args the command line arguments
+     * @throws InterruptedException if waiting for the child is interrupted
+     * @throws IOException if the child or its associated servers cannot be started
+     */
+    public static void startForTest(File artifact, Consumer<ProcessBuilder> procCfg, ProcessCheck check, String... args)
+        throws IOException, InterruptedException {
+        try {
+            start(artifact, false, procCfg, Objects.requireNonNull(check), args);
+        } catch (ExecutionException e) {
+            throw new IOException("Cannot start servers for " + artifact, e);
+        }
+    }
+
+    /**
+     * Starts the associated servers and launches the application with the configured wait behavior.
+     *
+     * @param artifact the application artifact
+     * @param doExit whether a timed stop also exits the JVM for a regular launch
+     * @param procCfg the process builder configuration, may be {@code null} to inherit I/O
+     * @param check the live test checks, may be {@code null} for a regular launch
+     * @param args the command line arguments
+     * @throws ExecutionException if server startup fails
+     * @throws InterruptedException if waiting for the child is interrupted
+     * @throws IOException if the child cannot be started
+     */
+    private static void start(File artifact, boolean doExit, Consumer<ProcessBuilder> procCfg,
+        ProcessCheck check, String... args) throws ExecutionException, InterruptedException, IOException {
         String brokerHost = "localHost";
         int adminPort = -1; // ephemeral
         String serviceProtocol = "";
@@ -182,9 +241,9 @@ public class SpringStartup {
         Starter.considerInstalledDependencies(); // if there, transported by createStandalineCommandArgs
         int brokerPort = CmdLine.getIntArg(args, ARG_BROKER_PORT, DFLT_BROKER_PORT);
         int stop = CmdLine.getIntArg(args, ARG_STOP, 0);
+        ServerManager serverMgr = new ServerManager(() -> NetworkManagerFactory.getInstance()); // local, no AAS
+        final Collection<SpringCloudArtifactDescriptor> artDesc = getArtifacts(artifact);
         try {
-            ServerManager serverMgr = new ServerManager(() -> NetworkManagerFactory.getInstance()); // local, no AAS
-            final Collection<SpringCloudArtifactDescriptor> artDesc = getArtifacts(artifact);
             serverMgr.startServers(null, artDesc);
             System.out.println("Command line for artifact: " + artifact);
             List<String> cmdLine = DescriptorUtils.createStandaloneCommandArgs(artifact, brokerPort, 
@@ -200,29 +259,56 @@ public class SpringStartup {
             } else {
                 builder.inheritIO();
             }
-            Runtime.getRuntime().addShutdownHook(new Thread(() -> serverMgr.stopServers(artDesc)));
-            Process proc = builder.start();
-            if (stop > 0) {
-                System.out.println("Scheduling for auto-stop after " + stop + " ms");
-                Timer timer = new Timer();
-                timer.schedule(new TimerTask() {
-                    
-                    @Override
-                    public void run() {
-                        System.out.println("Auto-stop after: " + stop + " ms");
-                        proc.destroyForcibly();
-                        serverMgr.stopServers(artDesc);
-                        timer.cancel();
-                        if (doExit) {
-                            System.exit(0);
-                        }
-                    }
-                }, stop);
+            if (null != check) {
+                Process proc = builder.start();
+                try {
+                    check.run(proc);
+                } finally {
+                    proc.destroyForcibly();
+                    proc.onExit().join();
+                }
+            } else {
+                Runnable stopServers = () -> serverMgr.stopServers(artDesc);
+                Runtime.getRuntime().addShutdownHook(new Thread(stopServers));
+                waitForProcess(builder.start(), stop, doExit, stopServers);
             }
-            proc.waitFor();
-        } catch (ExecutionException | InterruptedException | IOException e) {
-            System.err.println("Running the app: " + e.getMessage());
+        } finally {
+            if (null != check) {
+                serverMgr.stopServers(artDesc);
+            }
         }
+    }
+
+    /**
+     * Waits for the child and schedules the requested automatic stop.
+     *
+     * @param proc the child process
+     * @param stop the automatic stop delay in milliseconds, or zero to wait for the child to exit
+     * @param doExit whether a timed stop also exits the JVM
+     * @param stopServers the cleanup for the associated servers
+     * @throws InterruptedException if waiting for the child is interrupted
+     */
+    private static void waitForProcess(Process proc, int stop, boolean doExit, Runnable stopServers)
+        throws InterruptedException {
+        if (stop > 0) {
+            System.out.println("Scheduling for auto-stop after " + stop + " ms");
+            Timer timer = new Timer();
+            timer.schedule(new TimerTask() {
+
+                /** {@inheritDoc} */
+                @Override
+                public void run() {
+                    System.out.println("Auto-stop after: " + stop + " ms");
+                    proc.destroyForcibly();
+                    stopServers.run();
+                    timer.cancel();
+                    if (doExit) {
+                        System.exit(0);
+                    }
+                }
+            }, stop);
+        }
+        proc.waitFor();
     }
     
     /**
