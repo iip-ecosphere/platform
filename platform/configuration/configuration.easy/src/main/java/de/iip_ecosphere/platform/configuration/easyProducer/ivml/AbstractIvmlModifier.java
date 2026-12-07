@@ -101,7 +101,7 @@ public abstract class AbstractIvmlModifier implements DecisionVariableProvider {
 
     public static final Predicate<Project> ANY_PROJECT_FILTER = p -> true;
     public static final Predicate<Project> NO_TEMPLATE_FILTER = p -> !IvmlUtils.isTemplate(p);
-    private static final boolean DEBUG_WRITE = true;
+    private static final boolean DEBUG_WRITE = false;
 
     private static final EmitFilter EMIT_FILTER = (var, val) -> {
         boolean emit = true;
