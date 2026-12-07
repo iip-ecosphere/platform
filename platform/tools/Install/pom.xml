@@ -14,6 +14,7 @@
       <iip.model>PlatformConfiguration</iip.model>
       <iip.modelDir>src/main/easy</iip.modelDir>
       <iip.outputDir>gen</iip.outputDir>
+      <maven.javadoc.skip>true</maven.javadoc.skip>
   </properties>
 
   <!-- required for container building on github when release is not already in Mvn central -->  
@@ -58,7 +59,6 @@
       <properties>
         <maven.main.skip>true</maven.main.skip>
         <maven.test.skip>true</maven.test.skip>
-        <maven.javadoc.skip>true</maven.javadoc.skip>
       </properties>
       <!-- just force platform dependencies -->
       <dependencies>
