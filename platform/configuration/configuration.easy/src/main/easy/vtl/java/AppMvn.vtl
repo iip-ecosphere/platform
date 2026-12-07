@@ -78,9 +78,11 @@ template AppMvn(IIPEcosphere config, XmlFileArtifact target, setOf(String) usedS
         new XmlElement(project, "version", "${appVersion}");
         // app version cannot be used with maven parent, use import??
         createMavenParent(project, iipGroup, "platformDependenciesSpring", "${config.iipVer}");
-        XmlElement properties = new XmlElement(project, "properties");
+        XmlElement properties = appendProperties(project);
         new XmlElement(properties, "maven.jar.forceCreation", "true"); // spring-boot-plugin result grows if not re-built, clean plugin prevents creating the result jar
         genServiceResourcesProperties(properties, artifacts, config);
+        appendMainProperties(properties, createProperties=false);
+        
         addDistributionManagement(project, config);
         XmlElement profiles = appendProfiles(project);
         XmlElement profile = appendProfile(profiles, "App", activateByDefault=true);

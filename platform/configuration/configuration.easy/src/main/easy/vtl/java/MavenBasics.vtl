@@ -867,6 +867,13 @@ template MavenBasics(Configuration config, FileArtifact target) {
         plugin.find("platform:transport") > 0 or plugin.find("platform:support.aas.basyx:") > 0 or plugin.find("platform:support.aas.basyx2:") > 0;        
     }
     
+    def XmlElement appendMainProperties(XmlElement parent, Boolean createProperties=true, Boolean skipJavadoc=true) {
+        if (createProperties) { // VIL parent.getName() does not work here??
+            parent = appendProperties(parent);
+        }
+        new XmlElement(parent, "maven.javadoc.skip", "${skipJavadoc}");
+    }
+    
     def XmlElement appendArtifactProfile(XmlElement parent, String id="Art") {
         XmlElement profile = appendProfile(parent, id);
         XmlElement props = appendProperties(profile);

@@ -21,6 +21,7 @@ template PlatformMvn(IIPEcosphere config, XmlFileArtifact target, String dir, St
             createMavenProjectAttributes(project, artifactId, "ConfiguredPlatformInstance", "Configured platform instance");
         }
         createMavenParent(project, iipGroup, "platformDependenciesBOM", "${config.iipVer}");
+        appendMainProperties(project);
         
         XmlElement dep = createDependencies(project);
         appendDependency(dep, iipGroup, "support", projectVersion); 

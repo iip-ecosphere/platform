@@ -16,6 +16,7 @@ template EcsServiceControlMvn(IIPEcosphere config, XmlFileArtifact target, Strin
         XmlElement project = createMavenRoot(target);
         createMavenProjectAttributes(project, artifactId, "ConfiguredEcsServiceControl", "Configured ECS Runtime for small resources, no container manager, but service control");
         createMavenParent(project, iipGroup, "platformDependenciesSpring", "${config.iipVer}");
+        appendMainProperties(project);
         
         XmlElement dep = createDependencies(project);
         appendDependency(dep, iipGroup, "support", projectVersion);

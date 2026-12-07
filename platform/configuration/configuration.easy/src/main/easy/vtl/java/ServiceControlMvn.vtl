@@ -15,6 +15,7 @@ template ServiceControlMvn(IIPEcosphere config, XmlFileArtifact target, String d
         XmlElement project = createMavenRoot(target);
         createMavenProjectAttributes(project, artifactId, "ConfiguredServiceControl", "Configured service control");
         createMavenParent(project, iipGroup, "platformDependenciesSpring", "${config.iipVer}");
+        appendMainProperties(project);
         
         XmlElement dep = createDependencies(project);
         appendDependency(dep, iipGroup, "support", projectVersion);

@@ -15,6 +15,7 @@ template EcsRuntimeMvn(IIPEcosphere config, XmlFileArtifact target, String dir, 
         XmlElement project = createMavenRoot(target);
         createMavenProjectAttributes(project, artifactId, "ConfiguredEcsRuntime", "Configured ECS runtime");
         createMavenParent(project, iipGroup, "platformDependenciesBOM", "${config.iipVer}");
+        appendMainProperties(project);
 
         XmlElement dep = createDependencies(project);
         appendDependency(dep, iipGroup, "support", projectVersion);
