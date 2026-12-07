@@ -20,8 +20,10 @@ import java.io.InputStream;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 import java.util.Set;
 import java.util.StringTokenizer;
@@ -334,6 +336,7 @@ public class ProcessUnit {
         private String argAggregateEnd;
         private boolean err2In = false;
         private String nodejsHome;
+        private Map<String, String> env = new HashMap<>();
 
         /**
          * Creates a process builder instance.
@@ -597,7 +600,58 @@ public class ProcessUnit {
             }
             return this;
         }
+
+        /**
+         * Adds the {@code key}-{@code value} assignment to the environment of the process. Does not override already 
+         * specified keys.
+         * 
+         * @param key the key (call is ignored if <b>null</b> or empty)
+         * @param value the value
+         * @return <b>this</b> (builder style)
+         */
+        public ProcessUnitBuilder addToEnv(String key, String value) {
+            if (null != key && key.length() > 0 && !env.containsKey(key)) {
+                env.put(key, value);
+            }
+            return this;
+        }
+
+        /**
+         * Adds the {@code key}-{@code value} assignment to the environment of the process, but only if {@code key} 
+         * contains a value. Does not override already specified keys.
+         * 
+         * @param key the key (call is ignored if <b>null</b> or empty)
+         * @param value the value (call is ignored if <b>null</b> or empty)
+         * @return <b>this</b> (builder style)
+         */
+        public ProcessUnitBuilder addToEnvIfValue(String key, String value) {
+            if (null != value && value.length() > 0) {
+                addToEnv(key, value);
+            }
+            return this;
+        }
         
+        /**
+         * Adds the given environment mapping to the environment of this process. All entries are passed on as given, 
+         * i.e., through {@link #addToEnv(String, String)}, except for {@code JAVA_TOOL_OPTIONS}, which is passed in 
+         * through {@link #addToEnvIfValue(String, String)}. Does not override already specified keys.
+         * 
+         * @param env the environment mapping, ignored if <b>null</b> or empty
+         * @return <b>this</b> (builder style)
+         */
+        public ProcessUnitBuilder addToEnv(Map<String, String> env) {
+            if (null != env) {
+                for (Map.Entry<String, String> e : env.entrySet()) {
+                    if (e.getKey().equals("JAVA_TOOL_OPTIONS")) {
+                        addToEnvIfValue(e.getKey(), e.getValue());
+                    } else {
+                        addToEnv(e.getKey(), e.getValue());
+                    }
+                }
+            }
+            return this;
+        }
+
         /**
          * Adds a conditional command line argument.
          * 
@@ -735,6 +789,10 @@ public class ProcessUnit {
                 }
                 builder.environment().put("PATH", path); // scripts are started through shell
                 info += " with " + path + " in PATH";
+            }
+            if (!env.isEmpty()) {
+                builder.environment().putAll(env);
+                info += " with env " + env;
             }
             logger.info("Starting " + CollectionUtils.toStringSpaceSeparated(args) + info);
             Process proc = builder.start();

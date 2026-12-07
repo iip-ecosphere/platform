@@ -186,6 +186,9 @@ Testing a generated application typically requires starting the communication br
                     <logRegExprs>
                         <logRegExpr>.*RECEIVED.*</logRegExpr>
                     </logRegExprs>
+                    <env>
+                       <envKey>VALUE</envKey>
+                    </env>
                 </configuration>
             </execution>
         </executions>
@@ -194,6 +197,7 @@ Testing a generated application typically requires starting the communication br
   
 The `testApp` goal (default phase `package`, can be seen as integration test but our invoker disables tests to avoid conflicts with app in one-shot-projects) allows for testing an oktoflow application either via `mvn exec:java@app` or through a given command. In case of maven, passes on the value of the environment variable `MAVEN_SETTINGS_PATH` or if not given the maven user settings as user settings file location. Starts the required broker and may start platform services. This goal supports the following configuration settings: 
 
+  - `env` (`-Dconfiguration.testApp.env=...`, default `""`) explicit environment setting for processes to be spawned, e.g., for test instrumentation.
   - `testCmd` (`-Dconfiguration.testApp.testCmd=...`, default `""`) the command to be executed for testing instead of an oktoflow application. Arguments are in `appArgs`. If not given, a test  application is tested via `mvn exec:java@app` (further settings see below).
   - `testCmdAsScript` (`-Dconfiguration.testApp.testCmdAsScript=...`, default `false`) to indicate that the command is a script and may need special treatment, e.g., on windows (automatically set `true` for `ant`, `mvn` or `npm` or `ng`)
   - `outputDirectory` the directory where to write the generated parts to (usually, `gen` or a sub-directory of it, default `gen`, `-Dconfiguration.outputDirectory=...`). If not absolute, the project base directory will be prepended.

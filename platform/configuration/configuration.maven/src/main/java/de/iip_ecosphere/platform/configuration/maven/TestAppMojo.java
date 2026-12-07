@@ -23,7 +23,9 @@ import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -78,7 +80,10 @@ public class TestAppMojo extends AbstractLoggingMojo {
 
     @Parameter( defaultValue = "${project.build.directory}", readonly = true )
     private File targetDirectory;
-    
+
+    @Parameter(property = "configuration.testApp.env", required = false, defaultValue = "")
+    private Map<String, String> env = new HashMap<>();
+
     @Parameter(property = "configuration.testApp.testCmd", required = false, defaultValue = "")
     private String testCmd;
 
@@ -217,6 +222,7 @@ public class TestAppMojo extends AbstractLoggingMojo {
         ProcessUnitBuilder builder = new ProcessUnit.ProcessUnitBuilder(description, this)
             .setHome(home)
             .addShellScriptCommand(scriptName)
+            .addToEnv(env)
             .addArguments(args)
             .addCheckRegEx(p)
             .setListener(listener)
@@ -337,6 +343,7 @@ public class TestAppMojo extends AbstractLoggingMojo {
             }
             ProcessUnitBuilder pub = new ProcessUnitBuilder(name, this)
                 .setHome(platformDir)
+                .addToEnv(env)
                 .addShellScriptCommand("cli")
                 .addArgument("--expert")
                 .addArgument(deploy ? "deploy" : "undeploy")
@@ -370,6 +377,7 @@ public class TestAppMojo extends AbstractLoggingMojo {
                 if (null != p.getHome()) {
                     builder.setHome(p.getHome());
                 }
+                builder.addToEnv(env);
                 builder.addArguments(p.extrapolateArgs());
                 ProcessUnit pu = buildAndRegister(builder);
                 if (p.isWaitFor()) {
@@ -484,6 +492,7 @@ public class TestAppMojo extends AbstractLoggingMojo {
             testBuilder.addArgument("-P");
             testBuilder.addArgument(appProfile);
         }
+        testBuilder.addToEnv(env);
         String buildId = System.getProperty(Collector.PROPERTY_BUILDID);
         if (buildId != null) {
             testBuilder.addArgument("-D" + Collector.PROPERTY_BUILDID + "=" + buildId);
@@ -795,6 +804,7 @@ public class TestAppMojo extends AbstractLoggingMojo {
         } else {
             addMavenTestCall(testBuilder);
         }
+        testBuilder.addToEnv(env);
         testBuilder.setRegExConjunction(logRegExConjunction);
         if (null != logRegExprs) {
             for (String ex : logRegExprs) {
