@@ -121,7 +121,7 @@ public class JenkinsHtmlParser {
                             System.out.println("TASK " + taskName);
                             Element buildIdCell = cols.get(3);
                             Element buildIdElt = buildIdCell.selectFirst("a");
-                            String buildId = buildIdElt.text();
+                            String buildId = null == buildIdElt ? "-" : buildIdElt.text();
                             System.out.println("BUILD " + buildId);
                             String time = cols.get(5).text();
                             String timeMs = cols.get(5).attribute("data").getValue();
