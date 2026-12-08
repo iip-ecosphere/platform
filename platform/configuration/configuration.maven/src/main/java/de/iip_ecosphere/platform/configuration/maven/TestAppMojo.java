@@ -66,6 +66,7 @@ import de.iip_ecosphere.platform.tools.maven.python.FilesetUtils;
  * A platform application testing MOJO. May start an entire (local) platform
  * 
  * @author Holger Eichelberger, SSE
+ * @author ChatGPT codex
  */
 @Mojo(name = "testApp", defaultPhase = LifecyclePhase.PACKAGE)
 public class TestAppMojo extends AbstractLoggingMojo {
@@ -146,6 +147,12 @@ public class TestAppMojo extends AbstractLoggingMojo {
     @Parameter(property = "configuration.testApp.testTime", required = true, defaultValue = "120000")
     private int testTime;
     private int testTimePlatform;
+
+    /**
+     * Time in milliseconds to let the test app finish shutdown hooks before forcing termination.
+     */
+    @Parameter(property = "configuration.testApp.shutdownGracePeriod", defaultValue = "0")
+    private long shutdownGracePeriod;
 
     @Parameter(property = "configuration.testApp.platformStartTimeout", required = true, defaultValue = "120000")
     private int platformStartTimeout;
@@ -843,19 +850,26 @@ public class TestAppMojo extends AbstractLoggingMojo {
             }
         }
         testBuilder
-            .setTimeout(testTime)
-            .setListener(r -> handleTermination(r, testTerminated, testTerminatedCount));
+            .setTimeout(shutdownGracePeriod > 0 ? 0 : testTime)
+            // Let the waiting thread stop the process while the log readers continue draining its output.
+            .setListener(r -> handleTermination(r, testTerminated, testTerminatedCount) && shutdownGracePeriod <= 0);
         if (logFile != null && logFile.getPath().length() > 0) {
             testBuilder.logTo(logFile);
         }
         testStart = System.currentTimeMillis();
         ProcessUnit testUnit = buildAndRegister(testBuilder);
         getLog().info("Waiting for test end, at maximum specified test time: " + testTime + " ms");
-        TimeUtils.waitFor(() -> !testTerminated.get() && testUnit.isRunning(), testTime, 300);
+        boolean finished = TimeUtils.waitFor(() -> !testTerminated.get() && testUnit.isRunning(), testTime, 300);
+        if (!finished && shutdownGracePeriod > 0 && !testTerminated.get() && testUnit.isRunning()) {
+            handleTermination(TerminationReason.TIMEOUT, testTerminated, testTerminatedCount);
+        }
         if (null != testCmd && testCmd.length() > 0) {
             deployApp(false, "1");
         }
         int testUnitExitStatus = testUnit.getExitValue();
+        if (shutdownGracePeriod > 0) {
+            testUnit.stop(shutdownGracePeriod);
+        }
         boolean failed = stopProcessUnits();
         if (testUnit.hasCheckRegEx()) {
             if (!testUnit.getLogMatches()) {

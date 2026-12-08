@@ -29,6 +29,10 @@ import java.util.Set;
 import java.util.StringTokenizer;
 import java.util.Timer;
 import java.util.TimerTask;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
@@ -45,6 +49,7 @@ import de.iip_ecosphere.platform.tools.maven.python.StandardLogger;
  * Represents a process.
  * 
  * @author Holger Eichelberger, SSE
+ * @author ChatGPT codex
  */
 public class ProcessUnit {
     
@@ -895,18 +900,29 @@ public class ProcessUnit {
      * @return the {@link ProcessUnit#getExitValue() exit status}
      */
     public synchronized int stop() {
+        return stop(0);
+    }
+
+    /**
+     * Stops the process tree, optionally allowing shutdown hooks to finish before forcing termination.
+     *
+     * @param graceMillis the time allowed for normal termination in milliseconds, or zero to stop immediately
+     * @return the exit status, or {@link #UNKOWN_EXIT_STATUS} for an explicitly stopped process
+     */
+    public synchronized int stop(long graceMillis) {
         if (null != timeoutTask) {
             timeoutTask.cancel();
             timeoutTask = null;
         }
         if (null != process) {
             logger.info("Stopping process '" + description + "'");
-            // since Java 9
-            ProcessHandle
-                .of(process.pid())
-                .ifPresent(p -> p.descendants()
-                    .forEach(ProcessHandle::destroyForcibly));
-            process.destroyForcibly();
+            ProcessHandle root = process.toHandle();
+            if (graceMillis > 0) {
+                stopGracefully(root, graceMillis);
+            } else {
+                root.descendants().forEach(ProcessHandle::destroyForcibly);
+                process.destroyForcibly();
+            }
             process = null; // prevent wrong exit status
         }
         if (null != closeables) {
@@ -920,6 +936,29 @@ public class ProcessUnit {
             closeables = null;
         }
         return getExitValue();
+    }
+
+    /**
+     * Requests normal termination and waits for every process in the original tree, even if its parent exits first.
+     *
+     * @param root the root of the process tree
+     * @param graceMillis the time allowed for normal termination in milliseconds
+     */
+    private void stopGracefully(ProcessHandle root, long graceMillis) {
+        List<ProcessHandle> processes = new ArrayList<>(root.descendants().toList());
+        processes.add(root);
+        processes.forEach(ProcessHandle::destroy);
+        CompletableFuture<?>[] exits = processes.stream().map(ProcessHandle::onExit).toArray(CompletableFuture[]::new);
+        try {
+            CompletableFuture.allOf(exits).get(graceMillis, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException | TimeoutException e) {
+            logger.warn("Normal shutdown did not finish for '" + description + "': " + e);
+        } finally {
+            root.descendants().forEach(ProcessHandle::destroyForcibly);
+            processes.stream().filter(ProcessHandle::isAlive).forEach(ProcessHandle::destroyForcibly);
+        }
     }
     
     /**
