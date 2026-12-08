@@ -177,6 +177,9 @@
                             <mvnPluginArgs>
                                 <mvnPluginArg>-Diip.test.java8=${java8.java}</mvnPluginArg>
                             </mvnPluginArgs>
+                           <env>
+                               <JAVA_TOOL_OPTIONS>@{jacocoArgLine}</JAVA_TOOL_OPTIONS>
+                           </env>
                             <skip>true</skip> <!-- as JAVA 8 may not be there -->
                         </configuration>
                     </execution>
