@@ -23,9 +23,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Properties;
-import java.util.Timer;
-import java.util.TimerTask;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 import de.iip_ecosphere.platform.services.environment.Starter;
@@ -63,6 +62,8 @@ public class SpringStartup {
     public static final int DFLT_BROKER_PORT = 8883;
     public static final String ARG_STOP = "iip.test.stop";
     
+    private static final long SHUTDOWN_GRACE_SECONDS = 10;
+
     private static boolean enableUpdates = true;
 
     /**
@@ -280,7 +281,7 @@ public class SpringStartup {
     }
 
     /**
-     * Waits for the child and schedules the requested automatic stop.
+     * Waits for the child and allows JVM shutdown hooks to run when the automatic stop is reached.
      *
      * @param proc the child process
      * @param stop the automatic stop delay in milliseconds, or zero to wait for the child to exit
@@ -292,23 +293,26 @@ public class SpringStartup {
         throws InterruptedException {
         if (stop > 0) {
             System.out.println("Scheduling for auto-stop after " + stop + " ms");
-            Timer timer = new Timer();
-            timer.schedule(new TimerTask() {
-
-                /** {@inheritDoc} */
-                @Override
-                public void run() {
-                    System.out.println("Auto-stop after: " + stop + " ms");
-                    proc.destroyForcibly();
-                    stopServers.run();
-                    timer.cancel();
-                    if (doExit) {
-                        System.exit(0);
+            if (!proc.waitFor(stop, TimeUnit.MILLISECONDS)) {
+                System.out.println("Auto-stop after: " + stop + " ms");
+                proc.toHandle().destroy();
+                try {
+                    if (!proc.waitFor(SHUTDOWN_GRACE_SECONDS, TimeUnit.SECONDS)) {
+                        proc.destroyForcibly().waitFor();
                     }
+                } catch (InterruptedException e) {
+                    proc.destroyForcibly();
+                    throw e;
+                } finally {
+                    stopServers.run();
                 }
-            }, stop);
+                if (doExit) {
+                    System.exit(0);
+                }
+            }
+        } else {
+            proc.waitFor();
         }
-        proc.waitFor();
     }
     
     /**
