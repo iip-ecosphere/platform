@@ -10,7 +10,7 @@
  * SPDX-License-Identifier: Apache-2.0 OR EPL-2.0
  ********************************************************************************/
 
-package test.de.oktoflow.platform.maven;
+package test.de.oktoflow.platform.cmdTools.maven;
 
 import java.io.File;
 import java.io.IOException;

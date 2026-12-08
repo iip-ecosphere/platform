@@ -20,6 +20,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.time.*;
 import java.util.*;
+import java.util.function.Predicate;
+import java.util.regex.Pattern;
 
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -36,6 +38,7 @@ import org.jacoco.report.xml.XMLFormatter;
  * 
  * @author ChatGPT
  * @author Holger Eichelberger, SSE
+ * @author ChatGPT codex
  */
 public class JenkinsCoverageCollector {
 
@@ -46,6 +49,23 @@ public class JenkinsCoverageCollector {
     private static final String USER = System.getenv("JENKINS_API_USER");
 
     private static final String TOKEN = System.getenv("JENKINS_API_TOKEN");
+
+    /**
+     * Retrieves the response body for a Jenkins HTTP request [testing].
+     */
+    @FunctionalInterface
+    public interface HttpGet {
+
+        /**
+         * Sends a request and returns its response body.
+         *
+         * @param request the request to send
+         * @return the response body
+         * @throws IOException if the request fails
+         * @throws InterruptedException if the request is interrupted
+         */
+        byte[] get(HttpRequest request) throws IOException, InterruptedException;
+    }
 
     private record Job(String name, String url) {
     }
@@ -132,16 +152,28 @@ public class JenkinsCoverageCollector {
      * @throws Exception if execution fails
      */
     public static void main(String[] args) throws Exception {
-        if (args.length != 4) {
-            System.err.println(
-                    "Usage: JenkinsCoverageCollector " + "<jenkinsUrl> <jenkinsHome> " + "<jobPrefix> <outputDir>");
+        if (args.length < 4 || args.length > 5) {
+            System.err.println("Usage: JenkinsCoverageCollector "
+                    + "<jenkinsUrl> <jenkinsHome> <jobPrefix> <outputDir> [excludeJobRegex]");
             System.exit(1);
         }
+        collect(args, JenkinsCoverageCollector::download);
+    }
 
+    /**
+     * Runs the collector with a supplied HTTP transport [testing].
+     *
+     * @param args the validated command line arguments
+     * @param httpGet the HTTP transport
+     * @throws Exception if collection fails
+     */
+    public static void collect(String[] args, HttpGet httpGet) throws Exception {
         String url = args[0];
         Path home = Path.of(args[1]);
         String prefix = args[2];
         Path output = Path.of(args[3]);
+        Predicate<String> excluded = args.length == 5 && !args[4].isEmpty()
+                ? Pattern.compile(args[4]).asPredicate() : name -> false;
 
         if (!url.endsWith("/")) {
             url += "/";
@@ -151,7 +183,7 @@ public class JenkinsCoverageCollector {
         }
 
         Files.createDirectories(output);
-        List<Job> jobs = getJobs(url, prefix);
+        List<Job> jobs = getJobs(url, prefix, excluded, httpGet);
         if (jobs.isEmpty()) {
             throw new IOException("No matching Jenkins jobs: " + prefix);
         }
@@ -170,7 +202,7 @@ public class JenkinsCoverageCollector {
 
             System.out.println("Discovering " + job.name());
 
-            Build build = getBuild(job, home);
+            Build build = getBuild(job, home, httpGet);
 
             if (build == null) {
                 results.add(new Result(new Build(job, -1, 0, null), "NO_SUCCESSFUL_BUILD", null, null));
@@ -275,18 +307,21 @@ public class JenkinsCoverageCollector {
      * 
      * @param url the Jenkins base URL
      * @param prefix the prefix to filter the jobs
+     * @param excluded the predicate matching job names to exclude
+     * @param httpGet the HTTP transport
      * @return the list of jobs found
      * @throws Exception if accessing Jenkins fails
      */
-    private static List<Job> getJobs(String url, String prefix) throws Exception {
-        Document doc = getXml(url + "api/xml?tree=" + encode("jobs[name,url]"));
+    private static List<Job> getJobs(String url, String prefix, Predicate<String> excluded, HttpGet httpGet)
+            throws Exception {
+        Document doc = getXml(url + "api/xml?tree=" + encode("jobs[name,url]"), httpGet);
         NodeList nodes = doc.getElementsByTagName("job");
         List<Job> result = new ArrayList<>();
         for (int i = 0; i < nodes.getLength(); i++) {
             Element job = (Element) nodes.item(i);
             String name = value(job, "name");
             String jobUrl = value(job, "url");
-            if (name.startsWith(prefix)) {
+            if (name.startsWith(prefix) && !excluded.test(name)) {
                 if (!jobUrl.endsWith("/")) {
                     jobUrl += "/";
                 }
@@ -302,13 +337,14 @@ public class JenkinsCoverageCollector {
      * 
      * @param job the job
      * @param home the Jenkins home directory
+     * @param httpGet the HTTP transport
      * @return the collected build information
      * @throws Exception if network access/file access fail
      */
-    private static Build getBuild(Job job, Path home) throws Exception {
+    private static Build getBuild(Job job, Path home, HttpGet httpGet) throws Exception {
         Document doc;
         try {
-            doc = getXml(job.url() + "lastSuccessfulBuild/api/xml?tree=" + encode("number,timestamp"));
+            doc = getXml(job.url() + "lastSuccessfulBuild/api/xml?tree=" + encode("number,timestamp"), httpGet);
         } catch (HttpError e) {
             if (e.status == 404) {
                 return null;
@@ -328,10 +364,11 @@ public class JenkinsCoverageCollector {
      * Obtains XML from {@code url} using {@link #USER} and {@code #TOKEN} for authentication.
      * 
      * @param url the URL to query
+     * @param httpGet the HTTP transport
      * @return the obtained XML document
      * @throws Exception if reading/parsing fails
      */
-    private static Document getXml(String url) throws Exception {
+    private static Document getXml(String url, HttpGet httpGet) throws Exception {
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(60))
                 .header("Accept", "application/xml").GET();
 
@@ -341,20 +378,32 @@ public class JenkinsCoverageCollector {
             request.header("Authorization", "Basic " + credentials);
         }
 
-        HttpResponse<byte[]> response = CLIENT.send(request.build(), HttpResponse.BodyHandlers.ofByteArray());
-        if (response.statusCode() != 200) {
-            throw new HttpError(response.statusCode(), url);
-        }
-
+        byte[] response = httpGet.get(request.build());
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
         factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
         factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
         factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
 
-        try (InputStream in = new ByteArrayInputStream(response.body())) {
+        try (InputStream in = new ByteArrayInputStream(response)) {
             return factory.newDocumentBuilder().parse(in);
         }
+    }
+
+    /**
+     * Downloads a Jenkins response and converts unsuccessful status codes to HTTP errors.
+     *
+     * @param request the request to send
+     * @return the response body
+     * @throws IOException if the request fails
+     * @throws InterruptedException if the request is interrupted
+     */
+    private static byte[] download(HttpRequest request) throws IOException, InterruptedException {
+        HttpResponse<byte[]> response = CLIENT.send(request, HttpResponse.BodyHandlers.ofByteArray());
+        if (response.statusCode() != 200) {
+            throw new HttpError(response.statusCode(), request.uri().toString());
+        }
+        return response.body();
     }
 
     // checkstyle: resume exception type check
