@@ -40,7 +40,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** 
- * Extracts Maven and Ant total times from historical Jenkins Freestyle builds. 
+ * Extracts Maven and Ant total times from historical Jenkins Freestyle builds. Must run on Jenkins master.
  * 
  * @author ChatGPT
  * @author Holger Eichelberger, SSE
