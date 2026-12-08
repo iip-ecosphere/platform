@@ -18,6 +18,12 @@ This project contains generic, global command line tools:
     * `InspectIndex` inspects single or multiple plugin index files and prints their contents.
 * CI tools
     * `JenkinsHtmlParser` parses the CI page and extracts relevant information.
+    * `JenkinsCoverageCollector` collects JaCoCo coverage for Jenkins jobs on the Jenkins controller.
+      Its arguments are `<jenkinsUrl> <jenkinsHome> <jobPrefix> <outputDir> [excludeJobRegex]`.
+      The optional Java regular expression matches any part of the job name after prefix filtering.
+      For example, `'experimental|legacy$'` skips jobs containing `experimental` or ending in `legacy`.
+      Skipped jobs contribute no data to the local or global coverage reports. Omit the regex or pass an empty
+      string to select by prefix alone.
 
 Pre-defined Maven execution points:
 * `mvn exec:java@cleanTemp` cleans up the temporary folder of the current user, deleting typical oktoflow component leftovers (we do not have control over those).
