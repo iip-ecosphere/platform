@@ -238,6 +238,7 @@
                            <env>
                                <JAVA_TOOL_OPTIONS>@{jacocoArgLine}</JAVA_TOOL_OPTIONS>
                            </env>
+                            <shutdownGracePeriod>10000</shutdownGracePeriod>
                             <logRegExprs>
                                 <logRegExpr>.*RECEIVED.*</logRegExpr>
                             </logRegExprs>
