@@ -247,6 +247,10 @@
 	                            <logRegExprs>
 	                                <logRegExpr>${test.exec.regEx}</logRegExpr>
 	                            </logRegExprs>
+                                <env>
+                                   <JAVA_TOOL_OPTIONS>@{jacocoArgLine}</JAVA_TOOL_OPTIONS>
+                                </env>
+                                <shutdownGracePeriod>10000</shutdownGracePeriod>
 	                        </configuration>
 	                    </execution>
                    </executions>
