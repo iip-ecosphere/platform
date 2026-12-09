@@ -23,9 +23,17 @@ export class InstancesComponent implements OnInit {
 
   async ngOnInit() {
     this.getData();
-    this.deployer.reloadingDataSubject.subscribe(
-      (val) => { this.getInstances()});
+    this.setFinishedNotifier((success: boolean) => {
+      console.log('Operation finished:', success);
 
+      if (success) {
+        this.getInstances();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.setFinishedNotifier(() => {});
   }
 
   public async getData() {

@@ -138,7 +138,7 @@ export class ServicesComponent extends Utils implements OnInit {
     response = await this.api.getSubmodelElement(submodel, submodelElement)
     this.filteredData = response
 
-    if(this.currentTab != "instances") {
+    if(this.currentTab != "Instances") {
       this.filteredData = this.filteredData.value
     }
   }
