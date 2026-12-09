@@ -59,6 +59,9 @@ RUN ln -s "$(dirname "$(dirname "$(readlink -f "$(which javac)")")")" \
 
 ENV JAVA_HOME=/opt/java
 
+ENV JAVA8_HOME=/opt/java8
+COPY --from=eclipse-temurin:8-jdk-noble /opt/java/openjdk ${JAVA8_HOME}
+
 # Maven
 RUN for version in ${MAVEN_VERSION} ${MAVEN_TYCHO_VERSION}; do \
         curl -fsSL \
@@ -110,6 +113,7 @@ RUN npm install -g \
 
 # Verify installations
 RUN java -version \
+    && "${JAVA8_HOME}/bin/java" -version \
     && ant -version \
     && mvn -version \
     && node --version \
