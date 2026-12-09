@@ -44,7 +44,8 @@
   <properties>
         <iip.resources>resources</iip.resources>
         <iip.model>PlatformConfiguration</iip.model>
-        <java8.java>/usr/lib/jvm/java-8-openjdk-amd64/bin/java</java8.java> <!-- set to jenkins, may be overridden -->
+        <java8.java>${env.JAVA8_HOME}/bin/java</java8.java>
+        <configuration.testApp.skip>true</configuration.testApp.skip> <!-- Java 8 may not be installed -->
         <iip.gen>target/gen/rtsa</iip.gen>
   </properties>
   
@@ -180,7 +181,8 @@
                            <env>
                                <JAVA_TOOL_OPTIONS>@{jacocoArgLine}</JAVA_TOOL_OPTIONS>
                            </env>
-                            <skip>true</skip> <!-- as JAVA 8 may not be there -->
+                            <shutdownGracePeriod>10000</shutdownGracePeriod>
+                            <skip>${configuration.testApp.skip}</skip>
                         </configuration>
                     </execution>
 	            	</executions>

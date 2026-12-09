@@ -30,7 +30,7 @@ If you want to execute the example in a platform installation, add `gen/rtsa/Sim
 
 Hint: Without advanced service control of the platform, it may be the case that when the (fake) RTSA takes longer to start, the first data items cannot be processed and a `Processing failed: Connection refused: connect` message occurs. And, as usual, ** do not modify generated code **.
 
-The application tests are disabled as Java8 is needed and the installation location is unclear. To enable them, use `-Dconfiguration.testApp.skip=false` and your location of java8 in `-Djava8.home=/usr/lib/jvm/java-8-openjdk-amd64/bin/java`.
+Set `JAVA8_HOME` to the Java 8 installation directory and run `mvn install -Dconfiguration.testApp.skip=false` to run the generated app as an integration test. Maven itself runs on JDK 21. Use `-Djava8.java=/path/to/java` to override the RTSA executable. Add `-Djacoco.skip=false` to collect Java coverage in `target/jacoco.exec`.
 
 
 ## Required Updates
