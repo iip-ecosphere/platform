@@ -114,7 +114,8 @@ export class LogsDialogComponent implements OnInit{
   public async getWebsocketEndpoint(inputVariable: InputVariable[]) {
     let resourceId = this.serviceInfo.resource
     let aasElementURL = "/aas/submodels/resources/submodel/submodelElements/"
-    let basyxFun = "serviceManagers/a"
+    let basyxFun = resourceId 
+      + "/serviceManagers/a"
       + this.serviceInfo.serviceMgr.replace("@", "_")
       + "/serviceStreamLog"
     const response = await this.api.executeAasJsonOperation("resources", AAS_OP_PREFIX_SME + basyxFun, inputVariable);
@@ -185,8 +186,10 @@ export class LogsDialogComponent implements OnInit{
   public async closeLogsStream() {
     console.debug("[log-dialog | closeLogs Async] triggered")
     let inputVar = await this.getInputVar(this.data.idShort, "STOP")
+    let resourceId = this.serviceInfo.resource
     if (inputVar) {
-      let basyxFun = "serviceManagers/a"
+      let basyxFun = resourceId 
+        + "/serviceManagers/a"
         + this.serviceInfo.serviceMgr.replace("@", "_")
         + "/serviceStreamLog"
       const response = await this.api.executeAasJsonOperation("resources", AAS_OP_PREFIX_SME + basyxFun, inputVar);
