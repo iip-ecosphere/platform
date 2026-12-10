@@ -226,7 +226,7 @@ project Devices {
        name = "procps"
     };  
    
-    setOf(refTo(Dependency)) basicPlatformDependencies = {refBy(pyyamlNoVersion), refBy(NoVersion), refBy(websocketsNoVersion)}; // TODO use dependencies of PYTHONXX instead and remove
+    setOf(refTo(Dependency)) basicPlatformDependencies = {refBy(pyyamlNoVersion), refBy(pyflakesNoVersion), refBy(websocketsNoVersion)}; // TODO use dependencies of PYTHONXX instead and remove
 
     PythonDependency pyyamlNoVersion = {
        name = "pyyaml",
