@@ -119,20 +119,20 @@ project Devices {
 
     SystemDependency PYTHON38 = {
         key = "PYTHON38",
-        dependencies = {refBy(pyyaml60), refBy(pyflakes250), refBy(websockets1102), refBy(pyzbar019), refBy(OpenCVPython45564), refBy(NumPy1201), refBy(Pillow910)},
+        dependencies = {refBy(pyyaml60), refBy(pyflakes320), refBy(websockets1102), refBy(pyzbar019), refBy(OpenCVPython45564), refBy(NumPy1201), refBy(Pillow910)},
         version = "3.8.10"
     };
     
     SystemDependency PYTHON39 = {
         key = "PYTHON39",
-        dependencies = {refBy(pyyaml60), refBy(pyflakes250), refBy(websockets1102), refBy(pyzbar019), refBy(OpenCVPython45564), refBy(NumPy1201), refBy(Pillow910)}, // TODO please adjust
-        version = "3.9.21" // TODO please adjust if needed
+        dependencies = {refBy(pyyaml60), refBy(pyflakes332), refBy(websockets1102), refBy(pyzbar019), refBy(OpenCVPython45564), refBy(NumPy202), refBy(Pillow910)}, 
+        version = "3.9.21" 
     };
     
     SystemDependency PYTHON313 = {
         key = "PYTHON313",
-        dependencies = {refBy(pyyaml602), refBy(pyflakes340), refBy(websockets1501), refBy(pyzbar019), refBy(OpenCVPython412088), refBy(NumPy224), refBy(Pillow1130)}, // TODO please adjust
-        version = "3.13.5" // TODO please adjust if needed
+        dependencies = {refBy(pyyaml602), refBy(pyflakes340), refBy(websockets1501), refBy(pyzbar019), refBy(OpenCVPython412088), refBy(NumPy224), refBy(Pillow1130)}, 
+        version = "3.13.5" 
     };
    
     compound PythonDependency refines Dependency {      //e.g. numpy 1.21.5
@@ -226,7 +226,7 @@ project Devices {
        name = "procps"
     };  
    
-    setOf(refTo(Dependency)) basicPlatformDependencies = {refBy(pyyamlNoVersion), refBy(pyflakesNoVersion), refBy(websocketsNoVersion)}; // TODO use dependencies of PYTHONXX instead and remove
+    setOf(refTo(Dependency)) basicPlatformDependencies = {refBy(pyyamlNoVersion), refBy(NoVersion), refBy(websocketsNoVersion)}; // TODO use dependencies of PYTHONXX instead and remove
 
     PythonDependency pyyamlNoVersion = {
        name = "pyyaml",
@@ -251,6 +251,16 @@ project Devices {
     PythonDependency pyflakes250 = {
        name = "pyflakes",
        version = "2.5.0"
+    };
+
+    PythonDependency pyflakes320 = {
+       name = "pyflakes",
+       version = "3.2.0"
+    };
+
+    PythonDependency pyflakes332 = {
+       name = "pyflakes",
+       version = "3.3.2"
     };
 
     PythonDependency pyflakes340 = {
@@ -296,6 +306,11 @@ project Devices {
        name = "numpy",
        version = "1.20.1", 
        dependencies = {refBy(SysPythonNative)}
+    };
+
+    PythonDependency NumPy202 = {
+       name = "numpy",
+       version = "2.0.2"
     };
 
     PythonDependency NumPy224 = {
