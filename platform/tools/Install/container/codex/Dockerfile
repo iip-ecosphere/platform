@@ -6,6 +6,7 @@ ARG MAVEN_VERSION=3.9.16
 ARG NODE_VERSION=22.14.0
 ARG ANGULAR_VERSION=19.2.5
 ARG MAVEN_TYCHO_VERSION=3.9.7
+ARG CODEX_VERSION=latest
 
 ARG UID=1000
 ARG GID=1000
@@ -108,8 +109,10 @@ ENV PATH="${JAVA_HOME}/bin:${MAVEN_HOME}/bin:${NODE_HOME}/bin:${PATH}"
 # Angular CLI and Codex CLI
 RUN npm install -g \
     @angular/cli@${ANGULAR_VERSION} \
-    @openai/codex \
     && npm cache clean --force
+
+RUN npm install -g @openai/codex@${CODEX_VERSION} \
+    && codex --version
 
 # Verify installations
 RUN java -version \
