@@ -17,6 +17,7 @@ For installation and first steps, see [install guide](platform/documentation/INS
 
 ## News
 
+* Initial environment for developing with ChatGPT codex is available (`AGENTS.md` and docker containers in `Install`)
 * 25.11.2026: Upgrade to most recent Java 17/21 due to mitigate Java4Shell (CVE-2026-114938); upgrade to more secure XML processing
 * 19.10.2026: Upgrade of OPC UA translator as well as `examples.energy` for OPC 40001-4 by Elizaveta Andreeva, Muhammad Asad Ullah, Rhoda Ikhuohon-Eboreime and Kodjo Adjroloh
 * 19.10.2026: Upgrade of build processes completed - oktoflow builds with Maven 3.9.16; also 3.10.0 works, but currently not for staged builds
@@ -109,15 +110,16 @@ IEEE 28th International Conference on Emerging Technologies and Factory Automati
 * Monika Staciwa, Model-Driven Development of State-Machine-Based Applications for the oktoflow IIoT Platform, MSc thesis, 2026
 * Ahmed Gamal Attia Mansour Salem, Design, Implementation and Evaluation of an Angular-based Configurator for oktoflow connectors, MSc thesis, 2025
 * Monika Staciwa, AAS alternatives for Industry 4.0/IIoT platform oktoflow, MSc project thesis, 2025
-* Christian Nikolajew, REST Konnektor fÃ¼r die oktoflow-Plattform, BSc thesis, 2024
-* Kevin Schaperjahn, Python Code Artifakte fÃ¼r EASy-Producer / oktoflow, BSc project thesis, 2024
-* Christian Nikolajew, Modbus TCP/IP Konnektor fÃ¼r die oktoflow-Plattform, BSc project thesis, 2024
-* Jobst Hillebrandt, Implementierung, Evaluierung und Profiling einer Open Source JNI-Umsetzung fÃ¼r das TwinCat ADS-Protokoll, BSc project thesis, 2024
-* Mara Rebecca Onesimiuc, AnsÃ¤tze zur Identifikation und zum Enforcement von Architekturregeln fÃ¼r die IIP-Ecosphere Plattform, MSc thesis, 2024
-* Jan-Hendrik Cepok, Evaluation und Verbesserung der IIP-Ecosphere-Konnektoren fÃ¼r OPC UA und Verwaltungsschalen, BSc thesis, 2024
-* Marcel NÃ¶hre, Swagger im Bereich IIP-Ecosphere fÃ¼r Verwaltungsschalen in der Industrie 4.0, BSc thesis, 2023
+* Christian Nikolajew, REST Konnektor für die oktoflow-Plattform, BSc thesis, 2024
+* Kevin Schaperjahn, Python Code Artifakte für EASy-Producer / oktoflow, BSc project thesis, 2024
+* Christian Nikolajew, Modbus TCP/IP Konnektor für die oktoflow-Plattform, BSc project thesis, 2024
+* Jobst Hillebrandt, Implementierung, Evaluierung und Profiling einer Open Source JNI-Umsetzung für das TwinCat ADS-Protokoll, BSc project thesis, 2024
+* Mara Rebecca Onesimiuc, AnsÃ¤tze zur Identifikation und zum Enforcement von Architekturregeln für die IIP-Ecosphere Plattform, MSc thesis, 2024
+* Jan-Hendrik Cepok, Evaluation und Verbesserung der IIP-Ecosphere-Konnektoren für OPC UA und Verwaltungsschalen, BSc thesis, 2024
+* Jan-Hendrik Cepok, Konvertierung von XML-Companion Specs in die Modellierungssprache IVML, Projektarbeit, 2023
+* Marcel Nöhre, Swagger im Bereich IIP-Ecosphere für Verwaltungsschalen in der Industrie 4.0, BSc thesis, 2023
 * Luca Schulz, Container-Virtualisierung mit LXC in der IIP-Ecosphere-Plattform, BSc thesis, 2023
-* Marcel NÃ¶hre, REST basierter Service als Anbindung an die Kodex-API im IIP-Ecosphere Projekt, BSc project thesis, 2022
+* Marcel Nöhre, REST basierter Service als Anbindung an die Kodex-API im IIP-Ecosphere Projekt, BSc project thesis, 2022
 * Luca Schulz, Analyse alternativer Realisierung des JSON-MQTT Datentransports in einer Industrie 4.0 im Rahmen von IIP-Ecosphere, BSc project thesis, 2022
 * Monika Staciwa, Modell-basierte Erstellung von containervirtualisierter Industrie 4.0 Anwendungen am Beispiel der IIP-Ecosphere-Plattform, BSc thesis, 2022
 * Miguel Gomez Casado, Service and device monitoring on devices in IIP-Ecosphere, BSc project thesis, 2021
