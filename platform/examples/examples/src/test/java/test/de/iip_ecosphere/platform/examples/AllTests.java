@@ -19,6 +19,7 @@ import org.junit.runners.Suite;
 import test.de.iip_ecosphere.platform.configuration.easyProducer.AbstractIvmlTests;
 import test.de.iip_ecosphere.platform.configuration.easyProducer.IvmlContainerTests;
 import test.de.iip_ecosphere.platform.configuration.easyProducer.IvmlSerializerConfig1Tests;
+import test.de.iip_ecosphere.platform.transport.TestWithQpid;
 
 /**
  * Defines the tests to be executed.
@@ -44,6 +45,8 @@ public class AllTests {
      */
     @BeforeClass
     public static void init() {
+        TestWithQpid.addPlugin();
+        TestWithQpid.loadPlugins();
         AbstractIvmlTests.setTestMetaModelFolder(new File("./target/easy"));
         AbstractIvmlTests.setTestModelBase(new File("./target/easy-test"));
         System.out.println("Sets test model base to target/easy-test and meta model folder to target/easy");

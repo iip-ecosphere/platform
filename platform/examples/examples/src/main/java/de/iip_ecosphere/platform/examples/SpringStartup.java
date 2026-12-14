@@ -389,7 +389,7 @@ public class SpringStartup {
                 }
             }
         }
-        
+
         if (!pluginsDirDone) {
             // similar to Starter.loadOktoPlugins() but disable plugin loading if there are none in default 
             // dirs -> legacy
@@ -401,6 +401,8 @@ public class SpringStartup {
                     plugins = new File(pluginParent, "oktoPlugins");
                     if (!plugins.isDirectory()) {
                         System.setProperty(Starter.PARAM_IIP_APP_PLUGINS, Starter.PARAM_IIP_APP_PLUGINS_NO_PLUGINS);
+                    } else {
+                        System.setProperty(Starter.PARAM_IIP_APP_PLUGINS, plugins.getAbsolutePath());
                     }
                 } 
             } else { // try it from the artifact
