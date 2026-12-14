@@ -12,6 +12,8 @@
 
 package de.iip_ecosphere.platform.configuration.cfg;
 
+import java.io.File;
+import java.util.List;
 import java.util.concurrent.ExecutionException;
 
 /**
@@ -124,6 +126,16 @@ public interface PlatformInstantiation {
      * @return <b>this</b> for chaining
      */
     public PlatformInstantiation setLogPath(String path);
+    
+    /**
+     * The plugins to load.
+     * 
+     * @param plugins the folders of the plugins to load
+     * @return <b>this</b> for chaining
+     */
+    public default PlatformInstantiation setPlugins(List<File> plugins) {
+        return this;
+    }
     
     /**
      * Takes over properties from this process.
