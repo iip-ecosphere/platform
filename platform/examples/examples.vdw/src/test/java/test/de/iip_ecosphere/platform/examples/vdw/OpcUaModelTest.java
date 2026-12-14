@@ -23,7 +23,7 @@ import de.iip_ecosphere.platform.configuration.easyProducer.ConfigurationSetup;
 import de.iip_ecosphere.platform.configuration.easyProducer.EasyLogLevel;
 import de.iip_ecosphere.platform.configuration.easyProducer.EasySetup;
 import de.iip_ecosphere.platform.configuration.easyProducer.PlatformInstantiator;
-import de.iip_ecosphere.platform.configuration.easyProducer.PlatformInstantiator.InstantiationConfigurer;
+import de.iip_ecosphere.platform.configuration.easyProducer.AbstractInstantiator.InstantiationConfigurer;
 import de.iip_ecosphere.platform.examples.vdw.GeneratedConnector;
 import net.ssehub.easy.reasoning.core.reasoner.ReasoningResult;
 import net.ssehub.easy.varModel.confModel.Configuration;
