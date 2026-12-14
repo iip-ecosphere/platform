@@ -26,6 +26,7 @@ import de.iip_ecosphere.platform.support.logging.LoggerFactory;
 import de.iip_ecosphere.platform.support.metrics.MetricsProvider;
 import de.iip_ecosphere.platform.support.plugins.Plugin;
 import de.iip_ecosphere.platform.support.plugins.PluginManager;
+import de.iip_ecosphere.platform.support.plugins.PluginSetup;
 
 /**
  * Creates a single connector instance or allows to dynamically choose among multiple connector
@@ -117,7 +118,14 @@ public interface ConnectorFactory<O, I, CO, CI, A extends ProtocolAdapter<O, I, 
         Connector<O, I, CO, CI> result = createConnectorByPlugin(cls, false, params, null, adapter);
         if (null == result) {
             try {
-                Class<?> fClass = Class.forName(cls);
+                Class<?> fClass = null;
+                try {
+                    fClass = Class.forName(cls, true, PluginSetup.getClassLoader());
+                } catch (ClassNotFoundException e) {
+                }
+                if (null == fClass) { // legacy, works only if no plugins/isolated loading is enabled
+                    fClass = Class.forName(cls);
+                }
                 if (ConnectorFactory.class.isAssignableFrom(fClass)) {
                     ConnectorFactory<O, I, CO, CI, A> factory = 
                         (ConnectorFactory<O, I, CO, CI, A>) fClass.getConstructor().newInstance();
@@ -139,8 +147,8 @@ public interface ConnectorFactory<O, I, CO, CI, A extends ProtocolAdapter<O, I, 
                 }
             } catch (ClassNotFoundException | NoSuchMethodException | InvocationTargetException 
                 | IllegalAccessException | InstantiationException e) {
-                LoggerFactory.getLogger(ConnectorFactory.class).error("Cannot create connector/factory {}: {}", 
-                    cls, e.getMessage());
+                LoggerFactory.getLogger(ConnectorFactory.class).error("Cannot create connector/factory {}: {} {}", 
+                    cls, e.getClass().getSimpleName(), e.getMessage());
             }
         }
         return result;
