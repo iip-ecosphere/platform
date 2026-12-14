@@ -29,7 +29,7 @@ import de.iip_ecosphere.platform.configuration.easyProducer.ConfigurationSetup;
 import de.iip_ecosphere.platform.configuration.easyProducer.EasyLogLevel;
 import de.iip_ecosphere.platform.configuration.easyProducer.EasySetup;
 import de.iip_ecosphere.platform.configuration.easyProducer.PlatformInstantiator;
-import de.iip_ecosphere.platform.configuration.easyProducer.PlatformInstantiator.InstantiationConfigurer;
+import de.iip_ecosphere.platform.configuration.easyProducer.AbstractInstantiator.InstantiationConfigurer;
 import de.iip_ecosphere.platform.configuration.easyProducer.ivml.IvmlUtils;
 import de.iip_ecosphere.platform.services.environment.YamlArtifact;
 import de.iip_ecosphere.platform.support.FileUtils;

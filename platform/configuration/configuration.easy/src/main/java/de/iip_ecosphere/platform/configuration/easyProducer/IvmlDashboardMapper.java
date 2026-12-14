@@ -39,8 +39,7 @@ import java.util.stream.Collectors;
 
 import de.iip_ecosphere.platform.configuration.cfg.DashboardMapper;
 import de.iip_ecosphere.platform.configuration.easyProducer.ConfigurationLifecycleDescriptor.ExecutionMode;
-import de.iip_ecosphere.platform.configuration.easyProducer.PlatformInstantiator.InstantiationConfigurer;
-import de.iip_ecosphere.platform.configuration.easyProducer.PlatformInstantiator.NonCleaningInstantiationConfigurer;
+import de.iip_ecosphere.platform.configuration.easyProducer.AbstractInstantiator.*;
 import de.iip_ecosphere.platform.configuration.easyProducer.ivml.IvmlGraphMapper.IvmlGraph;
 import de.iip_ecosphere.platform.configuration.easyProducer.ivml.IvmlGraphMapper.IvmlGraphNode;
 import de.iip_ecosphere.platform.configuration.easyProducer.ivml.IvmlUtils;
@@ -1133,10 +1132,9 @@ public class IvmlDashboardMapper implements DashboardMapper {
             PluginManager.registerPlugin(new FolderClasspathPluginSetupDescriptor(
                 new File(supportFolder + "/support.yaml-snakeyaml")));
         } else {
-            StringTokenizer pls = new StringTokenizer(plugins, File.pathSeparator);
-            while (pls.hasMoreTokens()) {
-                File p = new File(pls.nextToken());
-                PluginManager.registerPlugin(new FolderClasspathPluginSetupDescriptor(p));
+            String[] pls = plugins.split(File.pathSeparator);
+            for (String pl: pls) {
+                PluginManager.registerPlugin(new FolderClasspathPluginSetupDescriptor(new File(pl)));
             }
             PluginManager.registerPlugin(CurrentClassloaderPluginSetupDescriptor.INSTANCE);
         }

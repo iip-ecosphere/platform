@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.StringTokenizer;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import de.iip_ecosphere.platform.support.IOUtils;
 import de.iip_ecosphere.platform.support.FileUtils;
@@ -37,7 +38,7 @@ import de.iip_ecosphere.platform.support.logging.Logger;
 import de.iip_ecosphere.platform.support.logging.LoggerFactory;
 import de.iip_ecosphere.platform.support.plugins.StreamGobbler;
 import de.iip_ecosphere.platform.configuration.cfg.PlatformInstantiation;
-import de.iip_ecosphere.platform.configuration.easyProducer.PlatformInstantiator.InstantiationConfigurer;
+import de.iip_ecosphere.platform.configuration.easyProducer.AbstractInstantiator.InstantiationConfigurer;
 import de.iip_ecosphere.platform.services.environment.Starter;
 
 /**
@@ -150,6 +151,18 @@ public class PlatformInstantiatorExecutor implements PlatformInstantiation {
     public PlatformInstantiation setLogPath(String path) {
         if (null != path) {
             setProperty(PROP_LOG_PATH, path);
+        }
+        return this;
+    }
+    
+    @Override
+    public PlatformInstantiation setPlugins(List<File> plugins) {
+        if (null != plugins) {
+            String plList = plugins
+                .stream()
+                .map(p -> p.getAbsolutePath())
+                .collect(Collectors.joining(File.pathSeparator));
+            setProperty(PlatformInstantiator.KEY_PROPERTY_PLUGINS, plList);
         }
         return this;
     }
