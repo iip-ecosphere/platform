@@ -95,7 +95,7 @@ public class DependencyResolver {
         /**
          * Returns the maven repository session.
          * 
-         * @return the repositoriy session
+         * @return the repository session
          */
         public default RepositorySystemSession getRepoSession() {
             return getSession().getRepositorySession();
@@ -140,7 +140,9 @@ public class DependencyResolver {
                     result.setFile(art.getFile());
                 }
             }
-        } catch (ArtifactResolutionException e) {
+        } catch (ArtifactResolutionException | NullPointerException e) {
+            // NPE may come up in testing, if RepoSession is invalid, e.g., systems session's local repository 
+            // manager is null
             caller.getLog().warn("Artifact resolution problem: " + e.getMessage());
         }
         return result;

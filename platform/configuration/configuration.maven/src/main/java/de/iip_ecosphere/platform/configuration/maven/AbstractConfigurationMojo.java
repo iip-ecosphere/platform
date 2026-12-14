@@ -37,13 +37,13 @@ import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.ProjectBuilder;
 import org.eclipse.aether.RepositorySystem;
+import org.eclipse.aether.RepositorySystemSession;
 import org.eclipse.aether.repository.LocalRepository;
 import org.eclipse.aether.repository.RemoteRepository;
 
 import de.iip_ecosphere.platform.configuration.cfg.ConfigurationFactory;
 import de.iip_ecosphere.platform.configuration.cfg.PlatformInstantiation;
 import de.iip_ecosphere.platform.configuration.maven.DependencyResolver.Caller;
-import de.iip_ecosphere.platform.tools.maven.python.AbstractLoggingMojo;
 import de.iip_ecosphere.platform.tools.maven.python.FileChangeDetector;
 
 /**
@@ -51,7 +51,7 @@ import de.iip_ecosphere.platform.tools.maven.python.FileChangeDetector;
  * 
  * @author Holger Eichelberger, SSE
  */
-public abstract class AbstractConfigurationMojo extends AbstractLoggingMojo implements Caller {
+public abstract class AbstractConfigurationMojo extends AbstractPluginLoadingMojo implements Caller {
     
     @Parameter(defaultValue = "${project}", required = true, readonly = true)
     private MavenProject project;
@@ -63,7 +63,10 @@ public abstract class AbstractConfigurationMojo extends AbstractLoggingMojo impl
 
     @Parameter(defaultValue = "${project.remotePluginRepositories}", readonly = true)
     private List<RemoteRepository> remoteRepos;
-    
+   
+    @Parameter(defaultValue = "${repositorySystemSession}", readonly = true, required = true)
+    private RepositorySystemSession repoSession;
+
     private RepositorySystem repoSystem;
     
     @Parameter(defaultValue = "${mojoExecution}", readonly = true, required = true)
@@ -470,7 +473,10 @@ public abstract class AbstractConfigurationMojo extends AbstractLoggingMojo impl
             getLog().info("Execution skipped");
             return;
         }
+        loadPluginsDflt("configuration.easy", "support.rest-spark", "support.yaml-snakeyaml", 
+            "support.json-jackson", "support.commons-apache");
         MavenLogger.install(getLog());
+        
         adjustMavenHome();
         String resourcesDir = validateDirectory(makeAbsolute(getResourcesDirectory()));
         if (null == resourcesDir) {
@@ -487,7 +493,8 @@ public abstract class AbstractConfigurationMojo extends AbstractLoggingMojo impl
                     .setAllServices(allServices)
                     .setIncremental(incremental)
                     .setInTest(inTest)
-                    .setUnpackResources(unpackResources);
+                    .setUnpackResources(unpackResources)
+                    .setPlugins(getPlugins());
                 if (null != nestedGoal && nestedGoal.length() > 0) {
                     executor.setGoal(nestedGoal);
                 }
@@ -574,6 +581,11 @@ public abstract class AbstractConfigurationMojo extends AbstractLoggingMojo impl
     public RepositorySystem getRepoSystem() {
         return repoSystem;
     }
+
+    @Override
+    File getLocalRepoBaseDir() {
+        return repoSession.getLocalRepository().getBasedir();
+    }    
     
     /**
      * Disables execution if {@link #skipGenerateSources} is true, else returns {@code enable}.
