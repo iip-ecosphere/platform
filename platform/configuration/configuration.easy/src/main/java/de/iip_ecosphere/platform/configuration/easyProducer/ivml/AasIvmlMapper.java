@@ -135,6 +135,9 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
     public static final String OP_ADD_IMPORTS = "addImports";
     public static final String OP_REMOVE_IMPORTS = "removeImports";
     
+    public static final String TYPENAME_APPLICATION = "Application";
+    public static final String TYPENAME_SERVICE_MESH = "ServiceMesh";
+    
     public static final Predicate<AbstractVariable> FILTER_NO_CONSTRAINT_VARIABLES = 
         v -> !TypeQueries.isConstraint(v.getType());
     // exclude unrefined fields from MetaConcepts, do we need that for refTo(Any)
@@ -153,8 +156,9 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
     private static final Map<String, String> PARENT_MAPPING;
     private static final Set<String> REQUIRED_TYPES;
     private static final TypeVisitor TYPE_VISITOR = new TypeVisitor();
+    // top level SM folders, mostly meta-model type names -> mgtUI
     private static final String[] TOP_FOLDERS = {META_TYPE_NAME, "Dependency", "Manufacturer", "ServiceBase", 
-        "Server", "ServiceMesh", "Application"}; // top level SM folders, mostly meta-model type names -> mgtUI
+        "Server", TYPENAME_SERVICE_MESH, TYPENAME_APPLICATION};
     private static final Pattern DEPLOYMENT_PLAN_PATTERN = Pattern.compile(
         ".*application\\s*=\\s*refBy\\(\\s*(\\S*)\\s*\\).*", Pattern.DOTALL);
 
@@ -745,12 +749,12 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                         ent.getValue(), e.getMessage());
                 }
             }
-            if (null == result && IvmlUtils.isOfCompoundType(type, "ServiceMesh")) {
+            if (null == result && IvmlUtils.isOfCompoundType(type, TYPENAME_SERVICE_MESH)) {
                 String prjName = getMeshProjectName(name);
                 result = findOrCreateProject(root, prjName, true);
                 prepareMeshProject(result, root);
             }
-            if (null == result && IvmlUtils.isOfCompoundType(type, "Application")) {
+            if (null == result && IvmlUtils.isOfCompoundType(type, TYPENAME_APPLICATION)) {
                 String prjName = getApplicationProjectName(name);
                 result = findOrCreateProject(root, prjName, true);
                 prepareApplicationProject(result, root, meshes);
@@ -888,11 +892,11 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
             if (isNonEmptyString(meshName)) {
                 meshProject = ModelQuery.findProject(root, getMeshProjectName(meshName));
                 results.recordChanges(meshProject, null);
-                IDatatype meshType = ModelQuery.findType(root, "ServiceMesh", null);
+                IDatatype meshType = ModelQuery.findType(root, TYPENAME_SERVICE_MESH, null);
                 DecisionVariableDeclaration meshVarDecl = ModelQuery.findDeclaration(
                     meshProject, new FirstDeclTypeSelector(meshType));
                 if (null != meshVarDecl && appProject != null) {
-                    IDatatype appType = ModelQuery.findType(root, "Application", null);
+                    IDatatype appType = ModelQuery.findType(root, TYPENAME_APPLICATION, null);
                     DecisionVariableDeclaration appVarDecl = ModelQuery.findDeclaration(
                         appProject, new FirstDeclTypeSelector(appType));
                     if (null != appVarDecl) {
@@ -1408,7 +1412,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
         throws ModelQueryException, ModelManagementException, ExecutionException {
         net.ssehub.easy.varModel.confModel.Configuration cfg = getIvmlConfiguration();
         Project root = cfg.getProject();
-        IDatatype applicationType = ModelQuery.findType(root, "Application", null);
+        IDatatype applicationType = ModelQuery.findType(root, TYPENAME_APPLICATION, null);
         
         String appProjectName = getApplicationProjectName(appName);
         results.appProject = findOrCreateProject(root, appProjectName, true);
@@ -1423,7 +1427,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                 ContainableModelElement elt = results.appProject.getElement(e);
                 if (elt instanceof DecisionVariableDeclaration) {
                     DecisionVariableDeclaration varDecl = (DecisionVariableDeclaration) elt;
-                    if (!isOfCompoundType(varDecl.getType(), "Application")) {
+                    if (!isOfCompoundType(varDecl.getType(), TYPENAME_APPLICATION)) {
                         continue;
                     }
                     IDecisionVariable var = cfg.getDecision(varDecl);
@@ -1500,7 +1504,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
             // construct type, ref values and value
             net.ssehub.easy.varModel.confModel.Configuration cfg = getIvmlConfiguration();
             Project root = cfg.getProject();
-            final IDatatype meshType = ModelQuery.findType(root, "ServiceMesh", null);
+            final IDatatype meshType = ModelQuery.findType(root, TYPENAME_SERVICE_MESH, null);
             final IDatatype refType = new Reference("", meshType, root);
             final IDatatype slotType = new net.ssehub.easy.varModel.model.datatypes.Set("", refType, root);
             Object[] refVals = new Object[meshes.size()];
@@ -1562,7 +1566,7 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
         final IDatatype sinkType = ModelQuery.findType(root, "MeshSink", null);
         final IDatatype connectorType = ModelQuery.findType(root, "MeshConnector", null);
         final IDatatype serviceType = ModelQuery.findType(root, "ServiceBase", null);
-        final IDatatype meshType = ModelQuery.findType(root, "ServiceMesh", null);
+        final IDatatype meshType = ModelQuery.findType(root, TYPENAME_SERVICE_MESH, null);
         ServiceMap services = collectServices(cfg, serviceType);
         Map<IvmlGraphNode, DecisionVariableDeclaration> nodeMap = new HashMap<>();
         Map<DecisionVariableDeclaration, String> valueMap = new HashMap<>();
@@ -1786,11 +1790,15 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
         SubmodelElementContainerBuilder varBuilder) {
         String rVarTypeName = rVarType.getName();
         if (TypeQueries.isCompound(rVarType)) {
-            if ("ServiceMesh".equals(rVarTypeName)) {
+            if (TYPENAME_SERVICE_MESH.equals(rVarTypeName)) {
                 for (GraphFormat f : getAasIvmlMapper().getGraphFormats()) {
                     String name = "graph_" + f.getName().toLowerCase();
                     mapGraphToProperty(var, varBuilder, name, f.getName());
                 }
+            } else if (TYPENAME_APPLICATION.equals(rVarTypeName)) {
+                varBuilder.createPropertyBuilder("isTemplate")
+                    .setValue(Type.BOOLEAN, isTemplate(var.getDeclaration()))
+                    .build();
             }
         }
     }
