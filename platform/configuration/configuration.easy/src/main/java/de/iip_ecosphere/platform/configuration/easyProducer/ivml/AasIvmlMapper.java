@@ -1795,10 +1795,6 @@ public class AasIvmlMapper extends AbstractIvmlModifier {
                     String name = "graph_" + f.getName().toLowerCase();
                     mapGraphToProperty(var, varBuilder, name, f.getName());
                 }
-            } else if (TYPENAME_APPLICATION.equals(rVarTypeName)) {
-                varBuilder.createPropertyBuilder("isTemplate")
-                    .setValue(Type.BOOLEAN, isTemplate(var.getDeclaration()))
-                    .build();
             }
         }
     }
