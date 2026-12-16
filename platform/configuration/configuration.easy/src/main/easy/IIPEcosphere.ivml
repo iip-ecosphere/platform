@@ -32,7 +32,7 @@ project IIPEcosphere {
     
     const String pluginsFolderDflt = "plugins";
     String pluginsFolder = pluginsFolderDflt;
-    const Boolean withPluginsDflt = false;
+    const Boolean withPluginsDflt = true;
     //assign (uiGroup = UiInvisibleGroup) to {
     Boolean withPlugins = withPluginsDflt;
     //}
