@@ -10,8 +10,12 @@
  ********************************************************************************/
 package test.de.iip_ecosphere.platform.examples.energy;
 
+import org.junit.BeforeClass;
 import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
+
+import de.iip_ecosphere.platform.support.plugins.CurrentClassloaderPluginSetupDescriptor;
+import de.iip_ecosphere.platform.support.plugins.PluginManager;
 
 /**
  * Defines the tests to be executed.
@@ -23,4 +27,13 @@ import org.junit.runners.Suite;
     OpcUaModelTest.class,
 })
 public class AllTests {
+    
+    /**
+     * Register plugins.
+     */
+    @BeforeClass
+    public static void setup() {
+        PluginManager.registerPlugin(CurrentClassloaderPluginSetupDescriptor.INSTANCE);
+    }
+    
 }
