@@ -25,6 +25,7 @@ import de.iip_ecosphere.platform.support.iip_aas.ActiveAasBase.NotificationMode;
 import de.iip_ecosphere.platform.support.resources.FolderResourceResolver;
 import de.iip_ecosphere.platform.support.resources.ResourceLoader;
 import de.iip_ecosphere.platform.transport.connectors.ReceptionCallback;
+import test.de.iip_ecosphere.platform.support.TestWithPlugin;
 import de.iip_ecosphere.platform.connectors.ConnectorFactory;
 import de.iip_ecosphere.platform.connectors.ConnectorParameter;
 import de.iip_ecosphere.platform.connectors.ConnectorParameter.ConnectorParameterBuilder;
@@ -47,6 +48,8 @@ public class ModbusConnectorTest {
      */
     @BeforeClass
     public static void init() {
+        TestWithPlugin.setupBasicPlugins();
+        TestWithPlugin.loadPlugins();
         // load generated server resources without copying them
         ResourceLoader.registerResourceResolver(
                 new FolderResourceResolver("gen/modbus/SimpleModbusDemoApp/src/main/resources"));
