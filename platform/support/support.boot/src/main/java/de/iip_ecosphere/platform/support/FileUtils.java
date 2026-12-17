@@ -190,6 +190,7 @@ public class FileUtils {
         return System.getProperty(Commons.PROP_TMP_DIR); // required by test broker        
     }
 
+
     /**
      * Returns a {@link File} representing the system temporary directory. [convenience]
      *
@@ -197,6 +198,37 @@ public class FileUtils {
      */
     public static File getTempDirectory() {
         return new File(getTempDirectoryPath()); // required by test broker
+    }
+
+    /**
+     * Returns the temporary user directory.
+     * 
+     * @return the temporary user directory
+     */
+    private static File tmpUserDirectory() {
+        return new File(getTempDirectoryPath(), OsUtils.getUserName());
+    }
+
+    /**
+     * Returns the path to the system temporary directory. [convenience]
+     *
+     * @return the path to the system temporary directory.
+     * @see #tmpUserDirectory()
+     */
+    public static String getTempUserDirectoryPath() {
+        return tmpUserDirectory().toString();
+    }
+
+    /**
+     * Returns a {@link File} representing a user-specific directory in the system temporary directory.
+     * 
+     * @return the user system temporary directory
+     * @see #tmpUserDirectory()
+     */
+    public static File getTempUserDirectory() {
+        File result = tmpUserDirectory();
+        result.mkdirs();
+        return result;
     }
     
     /**

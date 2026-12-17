@@ -256,4 +256,16 @@ public class FileUtilsTest {
         Assert.assertArrayEquals(resFiles, resFiles2);
     }
 
+    /**
+     * Tests {@link FileUtils#getTempDirectoryPath()} and {@link FileUtils#getTempUserDirectory()}.
+     */
+    @Test
+    public void testTempUserDirectory() {
+        String path = FileUtils.getTempUserDirectoryPath();
+        FileUtils.deleteQuietly(new File(path));
+        File f = FileUtils.getTempUserDirectory();
+        Assert.assertEquals(path, f.toString());
+        FileUtils.deleteQuietly(f);
+    }
+
 }
