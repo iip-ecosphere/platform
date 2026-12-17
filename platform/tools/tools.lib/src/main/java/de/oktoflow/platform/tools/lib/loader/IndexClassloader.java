@@ -130,7 +130,7 @@ public class IndexClassloader extends URLClassLoader {
             if (returnNull) {
                 return null;
             } else {
-                throw new ClassNotFoundException(name);
+                throw new ClassNotFoundException(name + " (not in index)");
             }
         }
         locStr = LoaderIndex.getFirstResourceLocation(locStr); // only the first one here
@@ -144,7 +144,7 @@ public class IndexClassloader extends URLClassLoader {
                 if (returnNull) {
                     return null;
                 } else {
-                    throw new ClassNotFoundException(name);
+                    throw new ClassNotFoundException(name + " (" + entryName + " not in JAR + " + jarPath + ")");
                 }
             }
             try (InputStream in = jar.getInputStream(entry)) {
@@ -155,7 +155,7 @@ public class IndexClassloader extends URLClassLoader {
             if (returnNull) {
                 return null;
             } else {
-                throw new ClassNotFoundException(name, e);
+                throw new ClassNotFoundException(name + " (not loadable, see cause)", e);
             }
         }
     }
