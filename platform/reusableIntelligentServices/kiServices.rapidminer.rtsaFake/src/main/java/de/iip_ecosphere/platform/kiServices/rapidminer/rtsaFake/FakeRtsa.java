@@ -226,8 +226,6 @@ public class FakeRtsa {
      * 
      * @param in the input stream containing the ZIP/JAR file
      * @param target the target path
-     * @param pred a predicate selecting ZIP entries for creation/extraction (may be <b>null</b> for all contents) 
-     * @param flatten whether directories shall be flattened or unpacked
      * @throws IOException if something I/O related fails
      */
     public static void extractZip(InputStream in, Path target) throws IOException {
@@ -641,9 +639,7 @@ public class FakeRtsa {
      *
      * @param <C> the specific type of configuration to read
      * @param cls the class of configuration to read
-     * @param yamlPath path within yaml to read from, may be <b>null</b> or empty for none 
      * @param in the stream to read from (ignored if <b>null</b>, else being closed)
-     * @param overwrite optional stream to overwrite values taken from {@code in} 
      * @return the configuration instance
      * @throws IOException if the data cannot be read, the configuration class cannot be instantiated
      */
