@@ -186,7 +186,7 @@ public class SpringStartup {
         try {
             start(artifact, doExit, procCfg, null, args);
         } catch (ExecutionException | InterruptedException | IOException e) {
-            System.err.println("Running the app: " + e.getMessage());
+            System.err.println("Running the app: " + e.getClass().getSimpleName() + " " + e.getMessage());
         }
     }
 
@@ -327,7 +327,7 @@ public class SpringStartup {
         File result = artifact;
         if (enableUpdates) {
             try {
-                File tmpFile = new File(FileUtils.getTempDirectory(), artifact.getName());
+                File tmpFile = new File(FileUtils.getTempUserDirectory(), artifact.getName());
                 System.out.println("Relocating app artifact to " + tmpFile);
                 Files.copy(artifact.toPath(), tmpFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
                 tmpFile.deleteOnExit();
