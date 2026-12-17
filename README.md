@@ -72,7 +72,7 @@ The demonstrations and further experiments confirmed compatibility in particular
 * Beckhoff ADS
 
 ## Publications
-* Holger Eichelberger, Maven Build Processes of the Model-Driven IIoT Platform oktoflow - A Performance Analysis, Symposium on Software Performance 2026, to appear, [SSP](https://www.performance-symposium.org/wp-content/uploads/2026/10/Eichelberger_Maven_Build_Processes_of_the_Model-Driven_IIoT_Platform_oktoflow.pdf)
+* Holger Eichelberger, Maven Build Processes of the Model-Driven IIoT Platform oktoflow - A Performance Analysis, Symposium on Software Performance 2026, to appear, [SSP](https://www.performance-symposium.org/wp-content/uploads/2026/10/Eichelberger_Maven_Build_Processes_of_the_Model-Driven_IIoT_Platform_oktoflow.pdf), [arxiv](http://arxiv.org/abs/2612.25227)
 * Holger Eichelberger, Christian Sauer, Amir Shayan Ahmadian, Christian Kröher, Industry 4.0/IIoT Platforms for manufacturing systems - A systematic review contrasting the scientific and the industrial side, Journal of Information and Software Technology, 107650, 2024, [DOI](https://doi.org/10.1016/j.infsof.2024.107650)
 * Christian Nikolajew, Holger Eichelberger, Industry 4.0 Connectors - A Performance Experiment with Modbus/TCP, Symposium on Software Performance (SSP'24), Softwaretechnik-Trends 45 (1), [GI](https://dl.gi.de/items/7760d380-74ee-4879-93e7-4c36cf1ded74), [arxiv](http://arxiv.org/abs/2410.15813)
 * Alexander Weber, Jobst Hildebrand, Holger Eichelberger, ADS Performance Revisited, Symposium on Software Performance (SSP'24), Softwaretechnik-Trends 45 (1), [GI](https://dl.gi.de/items/a5f7cbb7-a485-4473-bb24-cb606032ea96), [arxiv](http://arxiv.org/abs/2410.15853)
