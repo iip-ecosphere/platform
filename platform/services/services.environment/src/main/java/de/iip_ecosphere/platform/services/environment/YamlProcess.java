@@ -36,6 +36,10 @@ public class YamlProcess implements ProcessSpec {
     private List<String> artifacts = new ArrayList<String>();
     private boolean started = false;
 
+    static {
+        FileUtils.getTempUserDirectory(); // ensure that folder exists
+    }
+    
     @Override
     public List<String> getArtifacts() {
         return artifacts;
@@ -99,7 +103,7 @@ public class YamlProcess implements ProcessSpec {
         if (null == path || path.length() == 0) {
             result = null;
         } else {
-            result = path.replace("${tmp}", FileUtils.getTempDirectoryPath());
+            result = path.replace("${tmp}", FileUtils.getTempUserDirectoryPath());
             result = result.replace("${user}", FileUtils.getUserDirectoryPath());
             result = new File(result).toString(); // prevent OS file sep mismatch
         }
