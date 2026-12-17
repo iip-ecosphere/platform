@@ -616,18 +616,18 @@ public class TestAppMojo extends AbstractLoggingMojo {
                 arg.set(args.getChild(0).getValue());
                 result = getPluginFolderArgument(arg);
             } else {
-                getLog().warn("Cannot read the first argument of the execution with id " + appId 
-                    + " in exec-maven-plugin in profile " + appProfile + " for appTest");
+                getLog().warn("Cannot read the first argument of the execution with id '" + appId 
+                    + "' in exec-maven-plugin in profile '" + appProfile + "' for appTest");
             }
         } else {
             shallHaveResult = false;
             String type = null == pluginExecCfg ? "null" : pluginExecCfg.getClass().getName();
-            getLog().warn("Cannot read the configuration of the execution with id " + appId 
-                + " in exec-maven-plugin in profile " + appProfile + " for appTest: Type is " + type);
+            getLog().warn("Cannot read the configuration of the execution with id '" + appId 
+                + "' in exec-maven-plugin in profile '" + appProfile + "' for goal appTest: Type is " + type);
         }
         if (shallHaveResult && result.isEmpty()) {
-            getLog().warn("First argument path '" + arg.get() + "' of the execution with id " + appId 
-                + " in exec-maven-plugin in profile " + appProfile + " for appTest does not seem "
+            getLog().warn("First argument path '" + arg.get() + "/" + appPluginFolder + "' of the execution with id '" 
+                + appId + "' in exec-maven-plugin in profile '" + appProfile + "' for goal appTest does not seem "
                 + "to be a path/an existing path");
         }
         return result;
