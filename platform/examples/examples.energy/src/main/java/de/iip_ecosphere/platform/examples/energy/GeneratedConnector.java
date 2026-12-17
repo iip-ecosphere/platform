@@ -41,7 +41,7 @@ public class GeneratedConnector {
      * (external, not guaranteed).
      * 
      * @param args the command line arguments, ignored
-     * @throws IOException in case that the VDW server cannot be accessed
+     * @throws IOException in case that the server cannot be accessed
      */
     public static void main(String[] args) throws IOException {
         if (args.length > 0 && "--skip".equals(args[0])) {

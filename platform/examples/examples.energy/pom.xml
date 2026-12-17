@@ -65,7 +65,6 @@
   </dependencies>
 
   <properties>
-        <generated.class>de.iip_ecosphere.platform.examples.energy.GeneratedConnector</generated.class>
         <iip.resources>resources</iip.resources>
         <test.docker.skip>true</test.docker.skip> <!-- default for local execution -->
         <test.exec.args>--skip</test.exec.args>
@@ -95,6 +94,35 @@
           </dependencies>
           <build>
              <plugins>
+                 <!-- basic oktoflow plugins so that test as app can work -->
+                 <plugin>
+                     <groupId>de.iip-ecosphere.platform</groupId>
+                     <artifactId>dependency-plugin</artifactId>
+                     <version>${project.version}</version>
+                     <executions>
+                         <execution>
+                            <id>okto plugins</id>
+                            <goals>
+                                <goal>unpack-plugins</goal>
+                            </goals>
+                            <phase>test-compile</phase>
+                            <configuration>
+                                <plugins>
+                                    <plugin>
+                                        <artifactId>support.json-jackson</artifactId>
+                                    </plugin>
+                                    <plugin>
+                                        <artifactId>support.yaml-snakeyaml</artifactId>
+                                    </plugin>
+                                    <plugin>
+                                        <artifactId>support.commons-apache</artifactId>
+                                    </plugin>
+                                </plugins>
+                                <version>${iip.version}</version>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
                 <plugin>
                    <groupId>org.codehaus.mojo</groupId>
                    <artifactId>exec-maven-plugin</artifactId>
@@ -103,7 +131,8 @@
                        <execution>
                           <id>generatedConnector</id>
                           <configuration>
-                              <mainClass>${generated.class}</mainClass>
+                              <mainClass>test.de.iip_ecosphere.platform.examples.energy.TestWrapper</mainClass>
+                              <classpathScope>test</classpathScope>
                               <arguments>
                                   <argument>--add-opens=java.base/java.lang=ALL-UNNAMED</argument>
                               </arguments>
@@ -169,52 +198,6 @@
                    </execution>
                  </executions>
                </plugin>
-               <!-- <plugin>
-				   <groupId>io.fabric8</groupId>
-				   <artifactId>docker-maven-plugin</artifactId>
-				   <version>0.43.4</version>
-				   <executions>
-                     <execution>
-                       <id>start</id>
-                       <phase>package</phase>
-                       <goals>
-                         <goal>start</goal>
-                       </goals>
-                     </execution>
-                     <execution>
-                       <id>stop</id>
-                       <phase>verify</phase>
-                       <goals>
-                         <goal>stop</goal>
-                       </goals>
-                     </execution>
-                     <execution>
-                       <id>build</id>
-                       <phase></phase>
-                       <goals>
-                         <goal>prepare-package</goal>
-                       </goals>
-                     </execution>
-                   </executions>
-                   <configuration>
-                       <skip>${test.docker.skip}</skip>
-                   </configuration>
-                   <images>
-                       <image>
-                           <name>NAME</name>
-                           <build>
-                             <dockerFileDir>src/test/docker</dockerFileDir>
-                           </build>
-                           <run>
-	                           <wait>
-	                             <http>
-	                               <url></url>
-	                             </http>
-	                           </wait>
-                           </run>
-                       </image>
-                   </images>
-               </plugin> -->
                <plugin>
                    <groupId>de.iip-ecosphere.platform</groupId>
                    <artifactId>configuration-plugin</artifactId>
