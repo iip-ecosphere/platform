@@ -547,7 +547,7 @@ public class TestAppMojo extends AbstractLoggingMojo {
             + " --okto.test.watch=" + appEnableUpdates
             + tmpAppArgs + "\"");
         
-        getLog().info("Trying to execute exec:java@ " + appId + " (must be defined as build step in POM) in profile " 
+        getLog().info("Trying to execute exec:java@" + appId + " (must be defined as build step in POM) in profile " 
             + appProfile);
         
         return testBuilder;
