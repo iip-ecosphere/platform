@@ -59,11 +59,7 @@ public class TestWithPlugin extends test.de.iip_ecosphere.platform.support.TestW
                 addPluginLocation("support/support.aas.basyx", "support.aas.basyx.server");
             }
         }
-        addPluginLocation("support", "support.yaml-snakeyaml");
-        addPluginLocation("support", "support.json-jackson");
-        addPluginLocation("support", "support.commons-apache");
-        addPluginLocation("support", "support.rest-spark");
-        addPluginLocation("support", "support.metrics-micrometer");
+        setupBasicPlugins();
         addRunAfterLoading(() -> {
             // TODO default from AASFactory
             LoggerFactory.getLogger(TestWithPlugin.class).info("Using AAS plugin {}", aasPluginId);
