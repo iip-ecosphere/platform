@@ -36,6 +36,7 @@ import org.apache.tools.zip.ZipEntry;
 import org.apache.tools.zip.ZipFile;
 
 import de.iip_ecosphere.platform.configuration.maven.DependencyResolver.Caller;
+import de.iip_ecosphere.platform.support.OsUtils;
 import de.iip_ecosphere.platform.support.plugins.CurrentClassloaderPluginSetupDescriptor;
 import de.iip_ecosphere.platform.support.plugins.FolderClasspathPluginSetupDescriptor;
 import de.iip_ecosphere.platform.support.plugins.PluginManager;
@@ -144,7 +145,7 @@ public abstract class AbstractPluginLoadingMojo extends AbstractLoggingMojo impl
      */
     private File extractPlugin(String plugin, File pluginFile) {
         File result = null;
-        File target = createTmpDir("okto.mvn-" + plugin);
+        File target = createTmpDir("okto.mvn-" + OsUtils.getUserName() + "-" + plugin);
         boolean exists = false;
         File cp = new File(target, "classpath");
         exists = cp.exists() && pluginFile.lastModified() > cp.lastModified();
