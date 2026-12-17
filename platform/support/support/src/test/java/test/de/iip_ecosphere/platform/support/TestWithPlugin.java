@@ -140,6 +140,17 @@ public class TestWithPlugin {
     }
     
     /**
+     * Sets up the AAS plugins for testing.
+     */
+    public static void setupBasicPlugins() {
+        addPluginLocation("support", "support.yaml-snakeyaml");
+        addPluginLocation("support", "support.json-jackson");
+        addPluginLocation("support", "support.commons-apache");
+        addPluginLocation("support", "support.rest-spark");
+        addPluginLocation("support", "support.metrics-micrometer");
+    }    
+    
+    /**
      * Whether local plugins shall be enabled.
      * 
      * @param enable enable or disable (default is enabled)
