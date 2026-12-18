@@ -44,10 +44,12 @@ public class Layers {
         "connectors",
         "services.environment", 
         "services", 
+        "security", 
+        "kiServices", "aiServices", "energyServices", 
         "deviceMgt",
         "ecsRuntime",
         "monitoring",
-        "configuration.interface",
+        "configuration.iface",
         "configuration",
         "platform"
     };
