@@ -650,8 +650,8 @@ public class TestAppMojo extends AbstractLoggingMojo {
                 path = pathRef.get() + "/" + appPluginFolder;
                 if (new File(path).isDirectory()) {
                     result = " -D" + AbstractSetup.PARAM_PLUGINS + "=" + path;
-                    getLog().info("Using path " + path + " from execution with id " + appId 
-                        + " in profile " + appProfile + " as plugin path");
+                    getLog().info("Using path '" + path + "' from execution with id '" + appId 
+                        + "' in profile '" + appProfile + "' as plugin path");
                 }
             }
         }
