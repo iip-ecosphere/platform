@@ -394,6 +394,8 @@ public class SpringStartup {
             // similar to Starter.loadOktoPlugins() but disable plugin loading if there are none in default 
             // dirs -> legacy
             String pluginsDir = System.getProperty(Starter.PARAM_IIP_APP_PLUGINS, pluginsDirDflt);
+            System.out.println("Plugins directory '" + pluginsDir + "' default '" + pluginsDirDflt + "'");
+            boolean tryArtifact = false;
             if (pluginsDir.equals(pluginsDirDflt)) { // if set differently, we assume that this is intentional and "ok"
                 File pluginParent = new File(pluginsDir);
                 File plugins = new File(pluginParent, "plugins");
@@ -401,11 +403,15 @@ public class SpringStartup {
                     plugins = new File(pluginParent, "oktoPlugins");
                     if (!plugins.isDirectory()) {
                         System.setProperty(Starter.PARAM_IIP_APP_PLUGINS, Starter.PARAM_IIP_APP_PLUGINS_NO_PLUGINS);
+                        tryArtifact = true; // default for non-plugi apps, anyway fallback
                     } else {
                         System.setProperty(Starter.PARAM_IIP_APP_PLUGINS, plugins.getAbsolutePath());
                     }
                 } 
             } else { // try it from the artifact
+                tryArtifact = true;
+            }
+            if (tryArtifact) {
                 File base = artifact.getParentFile();
                 File plugins = new File(base, "plugins");
                 if (plugins.exists()) {
